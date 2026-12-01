@@ -1,0 +1,31 @@
+docs/concepts/scopes.mdx
+  s_0b4af726bf2e92::t_113825f906a126 1-31
+docs/docs.json
+  s_0b4af726bf2e92::t_0383bff27ae9d6 23,33-39
+docs/getting-started/installation.mdx
+  s_0b4af726bf2e92::t_f06b608d373116 95
+docs/writing-apps/assets.mdx
+  s_0b4af726bf2e92::t_ba6b5889287c62 1-27
+docs/writing-apps/backend.mdx
+  s_0b4af726bf2e92::t_9431523390057e 1-41
+docs/writing-apps/deployment.mdx
+  s_0b4af726bf2e92::t_480460dcb4f611 1-27
+docs/writing-apps/overview.mdx
+  s_0b4af726bf2e92::t_6cfa2dc2094245 52,63,65-68
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e464a40cf02abbfa5721a062e4a9ebe4d1db3b53",
+  "prompts": {},
+  "sessions": {
+    "s_0b4af726bf2e92": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230a1-9823-7770-9246-415cbb21706b",
+        "model": "unknown"
+      },
+      "human_author": "Alfie Jones <alfie.jones@hotmail.co.uk>"
+    }
+  }
+}
