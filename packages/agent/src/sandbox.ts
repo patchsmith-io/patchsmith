@@ -149,7 +149,7 @@ export const prepareSandboxStep = async (
   );
 };
 
-/** Stop only at the end of the user turn; retain Pi's session journal. */
+/** Snapshot the workspace and stop the VM at the end of the user turn. */
 export const stopSandboxStep = async (sandboxName: string) => {
   "use step";
   const sandbox = await getSandbox(sandboxName);

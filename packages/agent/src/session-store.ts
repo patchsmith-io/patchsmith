@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import { threadSandboxName } from "./identity";
 import { deleteSandbox } from "./sandbox";
+import { legacyPiResumeMessage, legacyPiResumeSchema } from "./threads";
 
 const sessionStore = async () => {
   const { db } = await import("@patchsmith/db");
@@ -114,6 +115,15 @@ export const loadResumeStep = async (
       );
     }
 
+    const resumeFrom =
+      thread.resumeState === null
+        ? undefined
+        : resumeSchema.parse(JSON.parse(thread.resumeState));
+
+    if (legacyPiResumeSchema.safeParse(resumeFrom).success) {
+      throw new FatalError(legacyPiResumeMessage);
+    }
+
     // The previous worker may have mutated its journal beyond its checkpoint.
     const abandonedThreadId = otherRun
       ? (lease.activeThreadId ?? undefined)
@@ -152,10 +162,7 @@ export const loadResumeStep = async (
 
     return {
       cleanupSandboxName,
-      resumeFrom:
-        thread.resumeState === null
-          ? undefined
-          : resumeSchema.parse(JSON.parse(thread.resumeState)),
+      resumeFrom,
       sandboxName: thread.sandboxName ?? undefined,
     };
   });

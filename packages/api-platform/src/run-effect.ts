@@ -1,6 +1,6 @@
 import { Cause, Effect, Exit } from "effect";
 
-/** Preserve domain errors at the promise boundary instead of exposing FiberFailure. */
+/** Translate Effect interruption into an AbortError or the caller's abort reason. */
 export const runEffect = async <A, E>(
   effect: Effect.Effect<A, E>,
   options: { signal?: AbortSignal } = {}

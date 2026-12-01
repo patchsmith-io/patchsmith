@@ -54,8 +54,16 @@ vi.mock("workflow/api", () => ({
 const appId = "a3e7568a-c4f7-4ac0-8c35-71ff0f4cd002";
 const otherAppId = "dc0b71e8-8524-479f-b944-4590647e2af4";
 
+const piSessionHeader = {
+  cwd: "/workspace/app",
+  id: "pi-session-1",
+  timestamp: "2026-12-01T00:00:00.000Z",
+  type: "session",
+  version: 3,
+};
+
 const resumeFrom = {
-  data: { sessionFileName: "native-1.jsonl" },
+  data: { entries: [piSessionHeader] },
   harnessId: "pi",
   specificationVersion: "harness-v1" as const,
   type: "resume-session" as const,
@@ -256,11 +264,17 @@ describe("agent threads and app workspace leases (Postgres)", () => {
     await complete(first, "run-a");
     const fresh = await loadResumeStep(appId, second, "run-b");
     expect(fresh.resumeFrom).toBeUndefined();
+
+    const secondResume = {
+      ...resumeFrom,
+      data: { entries: [{ ...piSessionHeader, id: "pi-session-2" }] },
+    };
+
     await persistResumeStep(
       appId,
       second,
       "run-b",
-      { ...resumeFrom, data: { sessionFileName: "native-2.jsonl" } },
+      secondResume,
       threadSandboxName(second)
     );
     await releaseSessionStep(appId, "run-b");
@@ -269,11 +283,31 @@ describe("agent threads and app workspace leases (Postgres)", () => {
       sandboxName: threadSandboxName(first),
     });
     expect(await thread(second)).toMatchObject({
-      resumeState: JSON.stringify({
-        ...resumeFrom,
-        data: { sessionFileName: "native-2.jsonl" },
-      }),
+      resumeState: JSON.stringify(secondResume),
     });
+  });
+
+  it("rejects legacy Pi journals without changing the thread or its lease", async () => {
+    const id = await resolveAppAgentThread(appId);
+    await loadResumeStep(appId, id, "run-a");
+    await persistResumeStep(
+      appId,
+      id,
+      "run-a",
+      { ...resumeFrom, data: { sessionFileName: "native-1.jsonl" } },
+      threadSandboxName(id)
+    );
+    await releaseSessionStep(appId, "run-a");
+    const savedThread = await thread(id);
+
+    await expect(resolveAppAgentThread(appId, id)).rejects.toThrow(
+      "Start a new thread"
+    );
+    await expect(loadResumeStep(appId, id, "run-b")).rejects.toThrow(
+      "Start a new thread"
+    );
+    expect(await thread(id)).toEqual(savedThread);
+    expect(await lease()).toMatchObject({ activeRunId: null });
   });
 
   it("reclaims its own lease on step retry without resetting the conversation", async () => {

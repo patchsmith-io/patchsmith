@@ -33,9 +33,11 @@ The virtual machine (VM) remains available between slices. Turns have a 30-minut
 
 ## App source and editing leases
 
-The authorized app ID selects the shared `app-<appId>` source Drive. A separate `threadId` identifies the Pi conversation and its persistent `agent-thread-<threadId>` VM. PostgreSQL stores each thread's opaque resume handle in `app_agent_thread`; the thread's sandbox snapshots retain its Pi journal. Successful turns snapshot and stop the VM and release the app’s editing lease. Deployment credentials stay in the host process.
+The authorized app ID selects the shared `app-<appId>` source Drive. A separate `threadId` identifies the Pi conversation and its persistent `agent-thread-<threadId>` VM. PostgreSQL stores each thread's Pi checkpoint, including conversation entries, in `app_agent_thread`. Successful turns snapshot and stop the VM and release the app’s editing lease. Deployment credentials stay in the host process.
 
 Switching threads uses the same current app source and each thread's own conversation history.
+
+Threads saved with Pi 1.0.156 reference a sandbox journal that Pi 1.0.199 cannot resume. Start a new thread to continue editing the same app. Let in-flight runs finish before upgrading.
 
 `app_agent_lease` allows one active writer per app, across all threads. Failed or cancelled runs invalidate and delete only their owning thread's VM; other conversations and the app source survive.
 
