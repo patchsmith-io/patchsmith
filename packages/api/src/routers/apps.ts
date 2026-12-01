@@ -3,7 +3,7 @@ import {
   AppAgentWorkspaceBusyError,
   exportAppAgentWorkspace,
   getAppAgentWorkspaceStatus,
-} from "@patchsmith/agent/source-export";
+} from "@patchsmith/agent-fx/source-export";
 import { withAppAssetUrl } from "@patchsmith/api-utils/app-asset-url";
 import { db } from "@patchsmith/db";
 import { evaluateBooleanFlag } from "@patchsmith/flags";

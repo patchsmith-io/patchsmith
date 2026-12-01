@@ -30,7 +30,6 @@
     "@orpc/openapi": "catalog:",
     "@orpc/server": "catalog:",
     "@orpc/tanstack-query": "catalog:",
-    "@patchsmith/agent": "workspace:*",
     "@patchsmith/agent-fx": "workspace:*",
     "@patchsmith/api": "workspace:*",
     "@patchsmith/api-platform": "workspace:*",

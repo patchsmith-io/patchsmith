@@ -147,7 +147,7 @@ const agentLive = Layer.succeed(PlatformAgent, {
   resolveThread: (appId, threadId) =>
     attempt(async () => {
       const { resolveAppAgentThread } =
-        await import("@patchsmith/agent/threads");
+        await import("@patchsmith/agent-fx/threads");
 
       return await resolveAppAgentThread(appId, threadId);
     }),

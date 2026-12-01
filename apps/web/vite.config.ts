@@ -286,7 +286,6 @@ export default defineConfig(({ mode }) => {
         // Resolve Better Auth's TanStack cookie integration during the Vite build.
         "@patchsmith/api",
         "@patchsmith/api-platform",
-        "@patchsmith/agent",
         "@patchsmith/agent-fx",
         "@patchsmith/auth",
         "better-auth",

@@ -3,19 +3,11 @@ import { z } from "zod";
 
 const threadIdSchema = z.uuid();
 
-export const legacyPiResumeSchema = z.object({
-  data: z.object({ sessionFileName: z.string() }),
-  harnessId: z.literal("pi"),
-});
-
-export const legacyPiResumeMessage =
-  "This thread uses an older Pi checkpoint format. Start a new thread to continue editing this app.";
-
 export class AppAgentThreadError extends Error {
-  constructor(
-    message = "Thread not found for this app or no longer resumable. Start a new thread."
-  ) {
-    super(message);
+  constructor() {
+    super(
+      "Thread not found for this app or no longer resumable. Start a new thread."
+    );
     this.name = "AppAgentThreadError";
   }
 }
@@ -42,13 +34,6 @@ export const resolveAppAgentThread = async (
 
     if (!thread || thread.invalidatedAt !== null) {
       throw new AppAgentThreadError();
-    }
-
-    if (
-      thread.resumeState !== null &&
-      legacyPiResumeSchema.safeParse(JSON.parse(thread.resumeState)).success
-    ) {
-      throw new AppAgentThreadError(legacyPiResumeMessage);
     }
 
     return thread.id;

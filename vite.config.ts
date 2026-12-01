@@ -21,7 +21,6 @@ const tanstackWorkspaces = ["apps/web", "playground/tanstack-start"];
 
 const aliasWorkspaces = [
   "apps/web",
-  "packages/agent",
   "packages/agent-fx",
   "packages/ai-sdk",
   "packages/api",

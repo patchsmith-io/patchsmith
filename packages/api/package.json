@@ -36,7 +36,7 @@
   "dependencies": {
     "@orpc/client": "catalog:",
     "@orpc/server": "catalog:",
-    "@patchsmith/agent": "workspace:*",
+    "@patchsmith/agent-fx": "workspace:*",
     "@patchsmith/api-utils": "workspace:*",
     "@patchsmith/auth": "workspace:*",
     "@patchsmith/db": "workspace:*",

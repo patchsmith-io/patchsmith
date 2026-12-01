@@ -58,7 +58,6 @@
     "@orpc/openapi": "catalog:",
     "@orpc/server": "catalog:",
     "@orpc/zod": "catalog:",
-    "@patchsmith/agent": "workspace:*",
     "@patchsmith/agent-fx": "workspace:*",
     "@patchsmith/api-utils": "workspace:*",
     "@patchsmith/app": "workspace:*",

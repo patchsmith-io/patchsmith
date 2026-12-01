@@ -5,8 +5,7 @@
       "dependsOn": ["^build", "patchsmith#build"],
       "inputs": [
         "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/packages/agent-fx/src/skills/references/**",
-        "$TURBO_ROOT$/packages/agent/src/skills/**"
+        "$TURBO_ROOT$/packages/agent-fx/src/skills/**"
       ]
     }
   }
