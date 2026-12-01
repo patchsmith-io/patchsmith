@@ -1,0 +1,27 @@
+---
+title: "Static assets"
+description: "Include images, fonts, and logos in your app."
+---
+
+Put public files like images and fonts in `assets/` at the root of your app. Patchsmith includes them when you deploy. Keep credentials and private files outside this directory.
+
+## Use an asset
+
+Pass the path inside `assets/` to `assetUrl`. For example, if your image is at `assets/images/banner.png`, use:
+
+```ts
+import { assetUrl } from "patchsmith/client";
+
+const banner = assetUrl("images/banner.png");
+```
+
+## Add an app logo
+
+Put your logo in `assets/`, then set `logos` in `patchsmith.config.ts`. Use SVG, PNG, or WebP. You can use the same file for both themes.
+
+```ts
+logos: {
+  light: "logo-light.svg",
+  dark: "logo-dark.svg",
+}
+```

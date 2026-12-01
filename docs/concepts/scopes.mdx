@@ -1,0 +1,31 @@
+---
+title: "Installation scopes"
+description: "Choose who shares an installation and resolve its scope from a host session."
+---
+
+Choose a scope based on who should share the app. For a personal dashboard, use a user ID. For a shared workspace, use a team ID so teammates reach the same installation. For a personal app inside each workspace, include both IDs in the same scope.
+
+## Connect a scope to your session
+
+Suppose your contract declares a team scope with Zod:
+
+```ts
+scopes: { team: z.object({ teamId: z.string().min(1) }) },
+```
+
+In the host handler’s `authenticate` callback, look up the signed-in user and verify their membership in the active team. Return the scope under the same name as the contract:
+
+```ts
+return {
+  subjectId: session.user.id,
+  scopes: { team: { teamId: team.id } },
+};
+```
+
+Two teammates have different `subjectId` values. Returning the same verified team ID lets them see apps installed for that team. Use stable IDs so renaming the team keeps its installations accessible.
+
+## Check the result
+
+Sign in to the host and open `/api/patchsmith/apps`. Check that you can see the team’s installed apps. Switch to another team with different installations and check again. If the list looks wrong, inspect the scope your handler returns for each session.
+
+See the [installation guide](/getting-started/installation) for the full handler in your framework.
