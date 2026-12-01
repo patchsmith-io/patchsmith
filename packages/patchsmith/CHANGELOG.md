@@ -1,5 +1,18 @@
 # patchsmith
 
+## 0.1.0-beta.73
+
+### Patch Changes
+
+- Updated dependencies [8d6a836]
+  - @patchsmith/ai-sdk@0.1.0-beta.73
+  - @patchsmith/app@0.1.0-beta.73
+  - @patchsmith/app-db@0.1.0-beta.73
+  - @patchsmith/cli@0.1.0-beta.73
+  - @patchsmith/core@0.1.0-beta.73
+  - @patchsmith/react@0.1.0-beta.73
+  - @patchsmith/vite@0.1.0-beta.73
+
 ## 0.1.0-beta.72
 
 ### Patch Changes
