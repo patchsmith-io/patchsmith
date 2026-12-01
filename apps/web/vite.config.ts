@@ -32,8 +32,7 @@ const apiFunctions: ApiFunction[] = [
     route: "/api/platform/app-agent/mcp",
     source: "^/api/platform/app-agent/mcp/?$",
     destination: "api/platform/app-agent/mcp",
-    // MCP streams stay open for the entire durable agent turn.
-    maxDuration: 1800,
+    maxDuration: env.MCP_FUNCTION_MAX_DURATION ?? 300,
   },
   {
     name: "platform",

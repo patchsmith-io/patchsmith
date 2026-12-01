@@ -42,7 +42,7 @@ The `create_app` and `edit_app` descriptions explain that their agents write cod
 
 The endpoint implements MCP 2026-07-28 using the official SDK v2. It rejects legacy initialization, HTTP+SSE, and protocol sessions. Responses use request-scoped Server-Sent Events (SSE) with keepalives.
 
-The web host gives `/api/platform/app-agent/mcp` its own Vercel Function with a 1,800-second maximum duration so the request can stream a full agent turn. This requires Vercel’s extended function durations on Pro or Enterprise. Other web routes retain their default duration.
+The web host gives `/api/platform/app-agent/mcp` its own Vercel Function with a 300-second default. A stream can time out if the turn exceeds that duration. Set `MCP_FUNCTION_MAX_DURATION` in the build environment to raise it within your plan’s limit. A 1,800-second stream requires Vercel’s extended function duration on Pro or Enterprise. Other web routes retain their default duration.
 
 `create_app` and `edit_app` send standard `notifications/progress` when the request supplies `_meta.progressToken`. Each notification contains `progressToken`, `progress`, and a human-readable `message`, following the [MCP progress specification](https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/progress). `progress` is a monotonically increasing notification count. A message that generation has finished does not establish success: wait for the final result. Failed MCP tool calls have `isError: true`; a failed nested tool action may be repaired by the agent before the call completes. Clients that do not request progress still receive the final result. The `create_app` schema advertises the authorized scope names as an enum.
 
