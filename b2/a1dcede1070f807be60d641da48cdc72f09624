@@ -1,0 +1,25 @@
+packages/agent-fx/README.md
+  s_a0a3f9fafe556d::t_cdc5bb5038e0af 45
+apps/web/turbo.json
+  s_a0a3f9fafe556d::t_cdc5bb5038e0af 6
+apps/web/src/env.ts
+  s_a0a3f9fafe556d::t_cdc5bb5038e0af 6-11
+apps/web/vite.config.ts
+  s_a0a3f9fafe556d::t_cdc5bb5038e0af 35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b2a1dcede1070f807be60d641da48cdc72f09624",
+  "prompts": {},
+  "sessions": {
+    "s_a0a3f9fafe556d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1d76b-ab36-7d23-8fd9-a62f016642e5",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Alfie Jones <alfie.jones@hotmail.co.uk>"
+    }
+  }
+}
