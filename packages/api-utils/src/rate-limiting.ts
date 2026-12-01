@@ -2,13 +2,9 @@ import { ratelimit } from "@orpc/ratelimit";
 import type { RateLimiter } from "@orpc/ratelimit";
 import { BaseRedisRateLimiter } from "@orpc/ratelimit/base-redis";
 import { MemoryRateLimiter } from "@orpc/ratelimit/memory";
+import { UpstashRateLimiter } from "@orpc/ratelimit/upstash";
 import type { Context, MiddlewareOptions } from "@orpc/server";
 import { getKV } from "@patchsmith/kv";
-import { Ratelimit } from "@upstash/ratelimit";
-import { waitUntil as vercelWaitUntil } from "@vercel/functions";
-
-import { env } from "#env";
-import { createUpstashRateLimiter } from "#upstash-rate-limiter";
 
 export { RateLimitHandlerPlugin } from "@orpc/ratelimit";
 
@@ -20,18 +16,10 @@ export const createRateLimiter = ({
   window: number;
 }): RateLimiter => {
   const kv = getKV();
+  const options = { maxRequests, prefix: "patchsmith:ratelimit:", window };
 
   if (kv?.type === "upstash") {
-    const upstashRatelimit = new Ratelimit({
-      limiter: Ratelimit.slidingWindow(maxRequests, `${window} ms`),
-      prefix: "patchsmith:ratelimit:",
-      redis: kv.engine,
-    });
-
-    return createUpstashRateLimiter(
-      upstashRatelimit,
-      env.VERCEL === true ? vercelWaitUntil : undefined
-    );
+    return new UpstashRateLimiter(kv.engine, options);
   }
 
   if (kv?.type === "redis") {
@@ -49,11 +37,7 @@ export const createRateLimiter = ({
       }
     }
 
-    return new IORedisRateLimiter({
-      maxRequests,
-      prefix: "patchsmith:ratelimit:",
-      window,
-    });
+    return new IORedisRateLimiter(options);
   }
 
   return new MemoryRateLimiter({ maxRequests, window });

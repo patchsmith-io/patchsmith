@@ -2,7 +2,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "prepare": "vp config --no-agent & effect-tsgo patch --oxlint",
+    "prepare": "vp config --no-agent & effect-tsgo patch --oxlint --tsrs",
     "dev": "turbo run dev --filter=web",
     "dev:docs": "cd docs && mint dev",
     "build": "turbo run build",
@@ -46,14 +46,14 @@
   "devDependencies": {
     "@changesets/cli": "3.1.0",
     "@changesets/read": "1.1.0",
-    "@effect/tsgo": "0.67.7",
+    "@effect/tsgo": "0.74.1",
     "@shadcn/lint": "0.2.5",
     "mint": "^4.3.97",
     "oxfmt": "0.80.0",
-    "oxlint": "1.93.0",
+    "oxlint": "1.95.0",
     "sherif": "^1.13.0",
     "turbo": "2.11.13",
-    "ultracite": "8.1.1",
+    "ultracite": "8.3.1",
     "vite-plus": "catalog:"
   },
   "engines": {

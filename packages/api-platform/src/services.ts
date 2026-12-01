@@ -19,7 +19,6 @@ import { Context, Effect, Layer } from "effect";
 import { env } from "#env";
 import { platformError } from "#errors";
 import type { PlatformFailure } from "#errors";
-import { runEffect } from "#run-effect";
 
 export { platformError } from "#errors";
 
@@ -269,7 +268,7 @@ export const platformLayer = platformRuntimeLayer.pipe(
 let liveContext: Promise<Context.Context<PlatformServices>> | undefined;
 
 export const buildPlatformContext = async () => {
-  liveContext ??= runEffect(Effect.scoped(Layer.build(platformLayer)));
+  liveContext ??= Effect.runPromise(Effect.scoped(Layer.build(platformLayer)));
 
   try {
     return await liveContext;
@@ -287,5 +286,5 @@ export const runPlatform = async <A, E>(
   const services =
     context?.["effect/context"] ?? (await buildPlatformContext());
 
-  return await runEffect(Effect.provide(effect, services), { signal });
+  return await Effect.runPromise(Effect.provide(effect, services), { signal });
 };

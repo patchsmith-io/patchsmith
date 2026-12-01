@@ -166,9 +166,7 @@ const isolatedServerFunctions: NitroModule = {
 };
 
 const serverPackages = [
-  "@patchsmith/api",
   "@patchsmith/api-utils",
-  "@patchsmith/auth",
   "@patchsmith/db",
   "@patchsmith/env",
   "@patchsmith/observability",
@@ -285,9 +283,13 @@ export default defineConfig(({ mode }) => {
     ssr: {
       external: isDev ? undefined : serverPackages,
       noExternal: [
+        // Resolve Better Auth's TanStack cookie integration during the Vite build.
+        "@patchsmith/api",
         "@patchsmith/api-platform",
         "@patchsmith/agent",
         "@patchsmith/agent-fx",
+        "@patchsmith/auth",
+        "better-auth",
       ],
     },
   };

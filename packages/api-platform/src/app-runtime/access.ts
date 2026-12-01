@@ -2,7 +2,6 @@ import { ORPCError } from "@orpc/server";
 import { runtimeServiceAuthorized } from "@patchsmith/api-utils/app-auth";
 import { Effect } from "effect";
 
-import { runEffect } from "#run-effect";
 import { attempt } from "#services";
 
 /** Only the trusted runtime can select projects for private bundle metadata lookups. */
@@ -51,4 +50,4 @@ export const runtimeProjectAccessEffect = (
 export const runtimeProjectAccess = async (
   request: Request,
   secret: string | undefined
-) => await runEffect(runtimeProjectAccessEffect(request, secret));
+) => await Effect.runPromise(runtimeProjectAccessEffect(request, secret));

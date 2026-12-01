@@ -6,13 +6,37 @@ const mocks = vi.hoisted(() => ({ getKV: vi.fn() }));
 
 vi.mock("@patchsmith/kv", () => ({ getKV: mocks.getKV }));
 
-vi.mock("#env", () => ({ env: { NODE_ENV: "test" } }));
-
 const { createRateLimiter, ratelimitMiddleware, RateLimitHandlerPlugin } =
   await import("./rate-limiting");
 
 beforeEach(() => {
   mocks.getKV.mockReset().mockReturnValue(null);
+});
+
+it("uses the Upstash Redis adapter for weighted fixed-window limits", async () => {
+  const evalScript = vi.fn().mockResolvedValue([1, 2, 900]);
+  mocks.getKV.mockReturnValue({
+    engine: { eval: evalScript },
+    type: "upstash",
+  });
+  const limiter = createRateLimiter({ maxRequests: 3, window: 1000 });
+
+  await expect(limiter.limit("user:1", { weight: 2 })).resolves.toMatchObject({
+    limit: 3,
+    remaining: 1,
+    success: true,
+  });
+  expect(evalScript).toHaveBeenCalledWith(
+    expect.any(String),
+    ["patchsmith:ratelimit:user:1"],
+    ["2", "1000", "3"]
+  );
+
+  evalScript.mockResolvedValueOnce([0, 2, 900]);
+  await expect(limiter.limit("user:1", { weight: 2 })).resolves.toMatchObject({
+    remaining: 1,
+    success: false,
+  });
 });
 
 it("uses the existing ioredis connection with prefixed keys and a millisecond window", async () => {
