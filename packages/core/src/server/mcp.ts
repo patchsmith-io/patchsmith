@@ -60,7 +60,7 @@ export const createMcpTransport = (options: {
     const encoded = btoa(String.fromCodePoint(...bytes))
       .replaceAll("+", "-")
       .replaceAll("/", "_")
-      .replace(/=+$/u, "");
+      .replace(/[=]+$/u, "");
 
     const configured = await (isFunctionValue(options.platformHeaders)
       ? options.platformHeaders()

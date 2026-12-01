@@ -28,7 +28,7 @@
     "lint:fix": "vp lint --fix ."
   },
   "dependencies": {
-    "@vercel/flags-core": "1.10.0"
+    "@vercel/flags-core": "1.12.0"
   },
   "devDependencies": {
     "@patchsmith/config": "workspace:*",

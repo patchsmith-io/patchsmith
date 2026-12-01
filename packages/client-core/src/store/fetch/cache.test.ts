@@ -330,9 +330,10 @@ describe("fetch cache", () => {
     expect(store.state.get().isFetching).toBe(true);
     let settled = false;
 
-    const tasks = allTasks().then(() => {
+    const tasks = (async () => {
+      await allTasks();
       settled = true;
-    });
+    })();
 
     await Promise.resolve();
     expect(settled).toBe(false);

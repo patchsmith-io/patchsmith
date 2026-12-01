@@ -582,7 +582,6 @@ export const DrawerMenuRadioGroup = ({
 export const DrawerMenuRadioItem = ({
   className,
   children,
-  value,
   disabled,
   render,
   ...props
@@ -599,7 +598,6 @@ export const DrawerMenuRadioItem = ({
     data-slot="drawer-menu-radio-item"
     disabled={disabled}
     render={render}
-    value={value}
     {...props}
   >
     <RadioPrimitive.Indicator className="col-start-1">

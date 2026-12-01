@@ -1,11 +1,11 @@
-import { handlerGen } from "@orpc/experimental-effect";
+import { handlerGen } from "@orpc/effect";
 import { openapi } from "@orpc/openapi";
 import {
   eventIterator,
   ORPCError,
   streamToAsyncIteratorObject,
 } from "@orpc/server";
-import { AppAgentThreadError } from "@patchsmith/agent/threads";
+import { AppAgentThreadError } from "@patchsmith/agent-fx/threads";
 import { issueAgentToken } from "@patchsmith/api-utils/agent-token";
 import {
   asSchema,

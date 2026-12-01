@@ -19,30 +19,46 @@
     "./workflows": {
       "types": "./dist/workflows.d.mts",
       "import": "./src/workflows.ts"
+    },
+    "./mcp": {
+      "types": "./dist/mcp.d.mts",
+      "default": "./dist/mcp.mjs"
+    },
+    "./source-export": {
+      "development": "./src/source-export.ts",
+      "types": "./dist/source-export.d.mts",
+      "default": "./dist/source-export.mjs"
+    },
+    "./threads": {
+      "types": "./dist/threads.d.mts",
+      "default": "./dist/threads.mjs"
     }
   },
   "scripts": {
-    "build": "vp pack src/index.ts src/workflows.ts --format esm --dts --clean",
+    "build": "vp pack --clean",
     "check-types": "tsc --noEmit",
     "test": "vp test run",
     "lint": "vp lint .",
     "lint:fix": "vp lint --fix ."
   },
   "dependencies": {
-    "@ai-sdk/harness": "1.0.154",
-    "@ai-sdk/harness-fx": "1.0.69",
-    "@ai-sdk/sandbox-vercel": "1.0.154",
-    "@ai-sdk/workflow-harness": "1.0.154",
+    "@ai-sdk/harness": "1.0.196",
+    "@ai-sdk/harness-fx": "1.0.113",
+    "@ai-sdk/sandbox-vercel": "1.0.196",
+    "@ai-sdk/workflow-harness": "1.0.196",
+    "@modelcontextprotocol/server": "2.4.0",
     "@patchsmith/db": "workspace:*",
     "@patchsmith/env": "workspace:*",
-    "@vercel/oidc": "4.0.1",
-    "@vercel/sandbox": "3.8.0",
-    "ai": "catalog:fx",
+    "@vercel/oidc": "5.0.0",
+    "@vercel/sandbox": "3.9.1",
+    "ai": "catalog:",
     "drizzle-orm": "catalog:",
-    "workflow": "5.2.2",
+    "workflow": "5.8.0",
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.1",
+    "@modelcontextprotocol/client": "2.4.0",
     "@patchsmith/config": "workspace:*",
     "@types/node": "catalog:",
     "typescript": "catalog:",

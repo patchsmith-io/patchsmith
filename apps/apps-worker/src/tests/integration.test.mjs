@@ -628,7 +628,7 @@ export const migrations = ${JSON.stringify(history)};`;
           snapshots.every((rows, index) => rows.length > oldCount[index]),
         "renewed subscriptions receive fresh snapshots"
       );
-      assert.equal(errors.length, 0);
+      assert.deepEqual(errors, []);
 
       {
         pendingExternal = (async () => {

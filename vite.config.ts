@@ -21,7 +21,6 @@ const tanstackWorkspaces = ["apps/web", "playground/tanstack-start"];
 
 const aliasWorkspaces = [
   "apps/web",
-  "packages/agent",
   "packages/agent-fx",
   "packages/ai-sdk",
   "packages/api",
@@ -100,14 +99,9 @@ export default defineConfig({
         plugins: react.plugins,
         rules: react.rules,
       },
-      {
-        files: tanstackWorkspaces.map((workspace) => `${workspace}/**`),
-        plugins: tanstack.plugins,
-        rules: tanstack.rules,
-      },
       // Override paths are relative to this root config, including the
       // file-route exceptions supplied by the TanStack preset.
-      ...(tanstack.overrides ?? []).map((override) => ({
+      ...tanstack.overrides.map((override) => ({
         ...override,
         files: tanstackWorkspaces.flatMap((workspace) =>
           override.files.map((pattern) => `${workspace}/${pattern}`)

@@ -41,13 +41,13 @@
   "devDependencies": {
     "@patchsmith/config": "workspace:*",
     "@types/node": "catalog:",
-    "@upstash/redis": "^1.39.0",
-    "ioredis": "^6.0.0",
+    "@upstash/redis": "^1.41.1",
+    "ioredis": "^6.1.0",
     "typescript": "catalog:"
   },
   "peerDependencies": {
     "@upstash/redis": "^1.34.0",
-    "ioredis": "^5.0.0"
+    "ioredis": "^5.0.0 || ^6.0.0"
   },
   "peerDependenciesMeta": {
     "@upstash/redis": {

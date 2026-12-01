@@ -1,4 +1,4 @@
-import { handlerGen } from "@orpc/experimental-effect";
+import { handlerGen } from "@orpc/effect";
 import { openapi } from "@orpc/openapi";
 import { ORPCError } from "@orpc/server";
 import { App, app } from "@patchsmith/db/schema/apps";

@@ -1,24 +1,53 @@
 import { os } from "@orpc/server";
 import { RPCHandler } from "@orpc/server/fetch";
-import { beforeEach, expect, it, vi } from "vite-plus/test";
+import { Redis } from "@upstash/redis";
+import { expect, it, vi } from "vite-plus/test";
 
-const mocks = vi.hoisted(() => ({ getKV: vi.fn() }));
+import {
+  createRateLimiter,
+  ratelimitMiddleware,
+  RateLimitHandlerPlugin,
+} from "./rate-limiting";
 
-vi.mock("@patchsmith/kv", () => ({ getKV: mocks.getKV }));
+it("uses the Upstash Redis adapter for weighted fixed-window limits", async () => {
+  const redis = new Redis({
+    enableAutoPipelining: false,
+    token: "test",
+    url: "https://redis.example.invalid",
+  });
 
-vi.mock("#env", () => ({ env: { NODE_ENV: "test" } }));
+  const evalScript = vi.spyOn(redis, "eval").mockResolvedValue([1, 2, 900]);
 
-const { createRateLimiter, ratelimitMiddleware, RateLimitHandlerPlugin } =
-  await import("./rate-limiting");
+  const limiter = createRateLimiter(
+    { maxRequests: 3, window: 1000 },
+    { engine: redis, type: "upstash" }
+  );
 
-beforeEach(() => {
-  mocks.getKV.mockReset().mockReturnValue(null);
+  await expect(limiter.limit("user:1", { weight: 2 })).resolves.toMatchObject({
+    limit: 3,
+    remaining: 1,
+    success: true,
+  });
+  expect(evalScript).toHaveBeenCalledWith(
+    expect.any(String),
+    ["patchsmith:ratelimit:user:1"],
+    ["2", "1000", "3"]
+  );
+
+  evalScript.mockResolvedValueOnce([0, 2, 900]);
+  await expect(limiter.limit("user:1", { weight: 2 })).resolves.toMatchObject({
+    remaining: 1,
+    success: false,
+  });
 });
 
 it("uses the existing ioredis connection with prefixed keys and a millisecond window", async () => {
-  const evalScript = vi.fn().mockResolvedValue([2, 900]);
-  mocks.getKV.mockReturnValue({ engine: { eval: evalScript }, type: "redis" });
-  const limiter = createRateLimiter({ maxRequests: 3, window: 1000 });
+  const evalScript = vi.fn().mockResolvedValue([1, 2, 900]);
+
+  const limiter = createRateLimiter(
+    { maxRequests: 3, window: 1000 },
+    { engine: { eval: evalScript }, type: "redis" }
+  );
 
   await expect(limiter.limit("user:1", { weight: 2 })).resolves.toMatchObject({
     limit: 3,
@@ -30,12 +59,13 @@ it("uses the existing ioredis connection with prefixed keys and a millisecond wi
     1,
     "patchsmith:ratelimit:user:1",
     "2",
-    "1000"
+    "1000",
+    "3"
   );
 
-  evalScript.mockResolvedValueOnce([4, 900]);
+  evalScript.mockResolvedValueOnce([0, 2, 900]);
   await expect(limiter.limit("user:1", { weight: 2 })).resolves.toMatchObject({
-    remaining: 0,
+    remaining: 1,
     success: false,
   });
 });
@@ -48,7 +78,7 @@ const requestImplementation = () =>
   });
 
 it("deduplicates the limiter per request and returns HTTP 429 with retry headers", async () => {
-  const limiter = createRateLimiter({ maxRequests: 1, window: 60_000 });
+  const limiter = createRateLimiter({ maxRequests: 1, window: 60_000 }, null);
   const limit = vi.spyOn(limiter, "limit");
   const middleware = ratelimitMiddleware(limiter, () => "user:1");
 

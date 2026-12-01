@@ -1,12 +1,12 @@
 import { randomBytes } from "node:crypto";
 
 import { call, ORPCError } from "@orpc/server";
-import { createAppAgentMcp } from "@patchsmith/agent/mcp";
+import { createAppAgentMcp } from "@patchsmith/agent-fx/mcp";
 import type {
   AppAgentMcpExecution,
   AppAgentMcpResult,
-} from "@patchsmith/agent/mcp";
-import { AppAgentThreadError } from "@patchsmith/agent/threads";
+} from "@patchsmith/agent-fx/mcp";
+import { AppAgentThreadError } from "@patchsmith/agent-fx/threads";
 import { issueAgentToken } from "@patchsmith/api-utils/agent-token";
 import { hashSecret } from "@patchsmith/api-utils/hashing";
 import { cliToken } from "@patchsmith/db/schema/cli-auth";

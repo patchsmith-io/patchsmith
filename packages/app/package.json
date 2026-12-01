@@ -83,8 +83,8 @@
   "devDependencies": {
     "@patchsmith/config": "workspace:*",
     "@types/node": "catalog:",
-    "happy-dom": "^21.0.3",
-    "preact": "^11.0.1",
+    "happy-dom": "^21.0.4",
+    "preact": "^11.2.0",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:",

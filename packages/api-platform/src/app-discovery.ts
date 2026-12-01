@@ -1,5 +1,6 @@
 import { ORPCError } from "@orpc/server";
 import { App, AppDeployment } from "@patchsmith/db/schema/apps";
+import { EmptyFilter } from "drizzle-orm";
 import { Effect } from "effect";
 import { z } from "zod";
 
@@ -65,7 +66,7 @@ export const discoverAppsEffect = (
                   )
                 )
               ) ?? eqValue(fields.projectId, projectId),
-            id: appIds === undefined ? undefined : { in: appIds },
+            id: appIds === undefined ? EmptyFilter : { in: appIds },
           },
           with: {
             currentDeployment: {

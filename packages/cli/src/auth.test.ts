@@ -555,7 +555,7 @@ describe("auth store", () => {
       .spyOn(globalThis, "fetch")
       .mockImplementation(async (input) => {
         if (!(input instanceof Request)) {
-          throw new Error("Expected a Request.");
+          throw new TypeError("Expected a Request.");
         }
 
         const request = input;

@@ -1,4 +1,4 @@
-import { appAgentMcpDiscovery } from "@patchsmith/agent/mcp";
+import { appAgentMcpDiscovery } from "@patchsmith/agent-fx/mcp";
 
 export const handleMcpRequest = async ({ request }: { request: Request }) => {
   if (

@@ -27,6 +27,7 @@ export { refetchViews } from "./views";
 
 export type { ViewsQueryOptions } from "./views";
 
+// oxlint-disable-next-line oxc/no-barrel-file -- This package entry point preserves the public client configuration exports.
 export * from "./config";
 
 export type * from "./slot-types";

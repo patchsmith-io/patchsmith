@@ -1,37 +1,29 @@
-// oxlint-disable-next-line max-classes-per-file -- These related adapter or mock classes implement one runtime boundary.
+/* oxlint-disable eslint/max-classes-per-file -- The prepared query and session classes implement one SQLite driver boundary. */
+
 import type { MutationDatabase } from "@patchsmith/app-db";
 import type { Query } from "drizzle-orm";
-import { fillPlaceholders, getTableName, isView, isTable } from "drizzle-orm";
+import { isView } from "drizzle-orm";
+import { durableSQLiteCodecs } from "drizzle-orm/durable-sqlite/codecs";
+import { NoopLogger } from "drizzle-orm/logger";
 import type { AnyRelations } from "drizzle-orm/relations";
 import {
-  BaseSQLiteDatabase,
-  SQLitePreparedQuery,
-  SQLiteSession,
-  SQLiteSyncDialect,
+  SQLiteAsyncDatabase,
+  SQLiteAsyncPreparedQuery,
+  SQLiteAsyncSession,
+  SQLiteDialect,
 } from "drizzle-orm/sqlite-core";
-import type {
-  PreparedQueryConfig,
-  SQLiteExecuteMethod,
-} from "drizzle-orm/sqlite-core";
-import type { SelectedFieldsOrdered } from "drizzle-orm/sqlite-core/query-builders/select.types";
-import { makeDefaultQueryMapper } from "drizzle-orm/utils";
+import type { SQLiteAsyncPreparedQueryConfig } from "drizzle-orm/sqlite-core";
 
 import { AppError } from "../errors";
 import { ALL_DATABASE_TABLES } from "./dependencies";
 
-type WorkerSQLiteSession = SQLiteSession<"sync", { changes: number }>;
+type WorkerSQLiteSession = SQLiteAsyncSession<"sync", { changes: number }>;
 
-type RowMapper = NonNullable<
-  Parameters<WorkerSQLiteSession["prepareQuery"]>[3]
->;
+type PrepareQuery = WorkerSQLiteSession["prepareQuery"];
 
-type RelationalRowMapper = Parameters<
-  WorkerSQLiteSession["prepareRelationalQuery"]
->[3];
+type RowMapper = Parameters<PrepareQuery>[4];
 
-type PlaceholderValues = Parameters<
-  SQLitePreparedQuery<PreparedQueryConfig & { type: "sync" }>["all"]
->[0];
+type QueryMetadata = Parameters<PrepareQuery>[5];
 
 export interface SqlResult {
   columns: string[];
@@ -44,11 +36,6 @@ export interface Persistence {
   transaction: <T>(run: () => T) => T;
 }
 
-interface Metadata {
-  type: "select" | "insert" | "update" | "delete";
-  tables: string[];
-}
-
 export const databaseScope = (
   driver: Persistence,
   writable: boolean,
@@ -56,162 +43,133 @@ export const databaseScope = (
 ) => {
   const reads = new Set<string>();
   const writes = new Set<string>();
+  const hasViews = Object.values(relations).some(({ table }) => isView(table));
   let active = true;
 
-  class Prepared extends SQLitePreparedQuery<
-    PreparedQueryConfig & { type: "sync" }
-  > {
-    private readonly relationalMapper: RelationalRowMapper | undefined;
-    private readonly fields: SelectedFieldsOrdered | undefined;
-    private readonly mapper: RowMapper | undefined;
-    private readonly metadata: Metadata | undefined;
-    constructor(
-      query: Query,
-      fields: SelectedFieldsOrdered | undefined,
-      method: SQLiteExecuteMethod,
-      mapper: RowMapper | undefined,
-      metadata: Metadata | undefined,
-      relationalMapper?: RelationalRowMapper
-    ) {
-      super("sync", method, query);
-      this.fields = fields;
-      this.mapper = mapper;
-      this.metadata = metadata;
-
-      this.relationalMapper = relationalMapper;
+  const execute = (
+    query: Query,
+    params: unknown[],
+    metadata: QueryMetadata
+  ) => {
+    if (!active) {
+      throw new AppError("BAD_REQUEST", "Database scope has ended");
     }
-    private executeSql(values: NonNullable<PlaceholderValues> = {}) {
-      if (!active) {
-        throw new AppError("BAD_REQUEST", "Database scope has ended");
-      }
 
-      if (!this.metadata) {
+    if (!metadata) {
+      throw new AppError(
+        "BAD_REQUEST",
+        "Use the supported database query builders"
+      );
+    }
+
+    if (!writable && metadata.type !== "select") {
+      throw new AppError("FORBIDDEN", "Queries cannot write");
+    }
+
+    const result = driver.execute(query.sql, params);
+
+    for (const table of metadata.tables().toSorted()) {
+      if (metadata.type === "select") {
+        reads.add(table);
+      } else if (result.changes) {
+        writes.add(table);
+      }
+    }
+
+    // Views need not expose base tables. Conservatively invalidate reads when any table changes.
+    if (metadata.type === "select" && hasViews) {
+      reads.add(ALL_DATABASE_TABLES);
+    }
+
+    return result;
+  };
+
+  const assertActive = () => {
+    if (!active) {
+      throw new AppError("BAD_REQUEST", "Database scope has ended");
+    }
+  };
+
+  class Prepared extends SQLiteAsyncPreparedQuery<
+    SQLiteAsyncPreparedQueryConfig & { type: "sync" }
+  > {
+    all(values?: Parameters<ReturnType<PrepareQuery>["all"]>[0]) {
+      assertActive();
+
+      return super.all(values);
+    }
+    get(values?: Parameters<ReturnType<PrepareQuery>["get"]>[0]) {
+      assertActive();
+
+      return super.get(values);
+    }
+    run(values?: Parameters<ReturnType<PrepareQuery>["run"]>[0]) {
+      assertActive();
+
+      return super.run(values);
+    }
+    values(values?: Parameters<ReturnType<PrepareQuery>["values"]>[0]) {
+      assertActive();
+
+      return super.values(values);
+    }
+  }
+
+  class Session extends SQLiteAsyncSession<"sync", { changes: number }> {
+    // oxlint-disable-next-line class-methods-use-this -- The adapter overrides an instance method required by the upstream interface.
+    prepareQuery(
+      query: Query,
+      mode: Parameters<PrepareQuery>[1],
+      _prepare: boolean,
+      method?: Parameters<PrepareQuery>[3],
+      mapper?: RowMapper,
+      metadata?: QueryMetadata
+    ) {
+      assertActive();
+
+      if (!metadata) {
         throw new AppError(
           "BAD_REQUEST",
           "Use the supported database query builders"
         );
       }
 
-      if (!writable && this.metadata.type !== "select") {
+      if (!writable && metadata.type !== "select") {
         throw new AppError("FORBIDDEN", "Queries cannot write");
       }
 
-      const result = driver.execute(
-        this.query.sql,
-        fillPlaceholders(this.query.params, values)
-      );
+      const rows = (params: unknown[]) => {
+        const result = execute(query, params, metadata);
 
-      for (const table of this.metadata.tables) {
-        if (this.metadata.type === "select") {
-          reads.add(table);
-        } else if (result.changes) {
-          writes.add(table);
+        if (mode === "arrays") {
+          return result.rows;
         }
-      }
 
-      return result;
-    }
-    run(values?: PlaceholderValues) {
-      return { changes: this.executeSql(values).changes };
-    }
-    values(values?: PlaceholderValues) {
-      return this.executeSql(values).rows;
-    }
-    all(values?: PlaceholderValues) {
-      const result = this.executeSql(values);
-
-      if (this.relationalMapper) {
-        return this.relationalMapper(
-          result.rows.map((row) =>
-            Object.fromEntries(
-              result.columns.map((name, index) => [name, row[index]])
-            )
+        return result.rows.map((row) =>
+          Object.fromEntries(
+            result.columns.map((name, index) => [name, row[index]])
           )
         );
-      }
-
-      if (this.mapper) {
-        return this.mapper(result.rows);
-      }
-
-      if (this.fields) {
-        // SAFETY: Drizzle SQLitePreparedQuery carries joinsNotNullableMap at runtime for its row mapper; its public subclass type omits the inherited metadata.
-        return makeDefaultQueryMapper<unknown[]>(
-          this.fields,
-          (
-            this as typeof this & {
-              joinsNotNullableMap?: Record<string, boolean>;
-            }
-          ).joinsNotNullableMap
-        )(result.rows);
-      }
-
-      return result.rows.map((row) =>
-        Object.fromEntries(
-          result.columns.map((name, index) => [name, row[index]])
-        )
-      );
-    }
-    get(values?: PlaceholderValues) {
-      const result = this.all(values);
-
-      if (this.relationalMapper) {
-        return result;
-      }
-
-      if (!Array.isArray(result)) {
-        throw new AppError(
-          "INTERNAL_SERVER_ERROR",
-          "Row mapper must return an array"
-        );
-      }
-
-      // oxlint-disable-next-line typescript/no-unsafe-return -- Drizzle determines the row type through its relational mapper; this generic driver implementation retains that validated mapper result.
-      return result[0];
-    }
-  }
-
-  class Session extends SQLiteSession<"sync", { changes: number }> {
-    // oxlint-disable-next-line class-methods-use-this -- The adapter overrides an instance method required by the upstream interface.
-    prepareQuery(
-      query: Query,
-      fields: SelectedFieldsOrdered | undefined,
-      method: SQLiteExecuteMethod,
-      mapper?: RowMapper,
-      metadata?: Metadata
-    ) {
-      return new Prepared(query, fields, method, mapper, metadata);
-    }
-    // oxlint-disable-next-line class-methods-use-this -- The adapter overrides an instance method required by the upstream interface.
-    prepareRelationalQuery(
-      query: Query,
-      fields: SelectedFieldsOrdered | undefined,
-      method: SQLiteExecuteMethod,
-      mapper: RelationalRowMapper
-    ) {
-      // RQB does not expose query metadata. Track all configured tables so nested
-      // selections and relation filters invalidate subscriptions when their data changes.
-      const tables = Object.values(relations).map(({ table }) => {
-        if (isTable(table)) {
-          return getTableName(table);
-        }
-
-        if (isView(table)) {
-          // Existing and raw-SQL views need not expose their base tables. Refresh
-          // these subscriptions on any table write rather than risk stale results.
-          return ALL_DATABASE_TABLES;
-        }
-
-        throw new AppError("BAD_REQUEST", "Invalid relational table");
-      });
+      };
 
       return new Prepared(
-        query,
-        fields,
+        "sync",
         method,
+        {
+          all: rows,
+          get: (params) => rows(params)[0],
+          run: (params) => ({
+            changes: execute(query, params, metadata).changes,
+          }),
+        },
+        query,
+        mapper,
+        mode,
+        new NoopLogger(),
         undefined,
-        { tables, type: "select" },
-        mapper
+        metadata,
+        undefined,
+        false
       );
     }
     // oxlint-disable-next-line class-methods-use-this -- The adapter overrides an instance method required by the upstream interface.
@@ -223,14 +181,13 @@ export const databaseScope = (
     }
   }
 
-  const dialect = new SQLiteSyncDialect();
+  const dialect = new SQLiteDialect({ codecs: durableSQLiteCodecs });
 
-  const underlying = new BaseSQLiteDatabase<
+  const underlying = new SQLiteAsyncDatabase<
     "sync",
     { changes: number },
-    Record<string, never>,
     AnyRelations
-  >("sync", dialect, new Session(dialect), relations, undefined, false, true);
+  >("sync", dialect, new Session(dialect, "sync"), relations, true);
 
   const db: MutationDatabase<AnyRelations> = {
     delete: underlying.delete.bind(underlying),

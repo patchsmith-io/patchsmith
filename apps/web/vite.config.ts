@@ -32,8 +32,7 @@ const apiFunctions: ApiFunction[] = [
     route: "/api/platform/app-agent/mcp",
     source: "^/api/platform/app-agent/mcp/?$",
     destination: "api/platform/app-agent/mcp",
-    // MCP streams stay open for the entire durable agent turn.
-    maxDuration: 1800,
+    maxDuration: env.MCP_FUNCTION_MAX_DURATION ?? 300,
   },
   {
     name: "platform",
@@ -166,9 +165,7 @@ const isolatedServerFunctions: NitroModule = {
 };
 
 const serverPackages = [
-  "@patchsmith/api",
   "@patchsmith/api-utils",
-  "@patchsmith/auth",
   "@patchsmith/db",
   "@patchsmith/env",
   "@patchsmith/observability",
@@ -204,21 +201,17 @@ export default defineConfig(({ mode }) => {
           tanstackStart({}),
           nitro({
             // Compile API services through Vite so Workflow transforms still apply.
-            experimental: {
-              vite: {
-                services: Object.fromEntries(
-                  apiFunctions.map(({ name }) => [
-                    `api_${name}`,
-                    {
-                      entry: resolve(
-                        import.meta.dirname,
-                        `src/server/api/${name}.ts`
-                      ),
-                    },
-                  ])
-                ),
-              },
-            },
+            services: Object.fromEntries(
+              apiFunctions.map(({ name }) => [
+                `api_${name}`,
+                {
+                  entry: resolve(
+                    import.meta.dirname,
+                    `src/server/api/${name}.ts`
+                  ),
+                },
+              ])
+            ),
             // Keep libfx beside its native addons and include all platform assets.
             traceDeps: ["libfx*"],
             // Workflow 5 still reads Nitro's legacy externals option when bundling steps.
@@ -289,9 +282,12 @@ export default defineConfig(({ mode }) => {
     ssr: {
       external: isDev ? undefined : serverPackages,
       noExternal: [
+        // Resolve Better Auth's TanStack cookie integration during the Vite build.
+        "@patchsmith/api",
         "@patchsmith/api-platform",
-        "@patchsmith/agent",
         "@patchsmith/agent-fx",
+        "@patchsmith/auth",
+        "better-auth",
       ],
     },
   };

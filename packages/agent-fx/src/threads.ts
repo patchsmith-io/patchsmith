@@ -1,7 +1,19 @@
 import { and, eq } from "drizzle-orm";
+import type { PgAsyncDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { z } from "zod";
 
 const threadIdSchema = z.uuid();
+
+type ThreadDatabase = Pick<
+  PgAsyncDatabase<PgQueryResultHKT>,
+  "insert" | "select"
+>;
+
+const loadThreadDatabase = async () => {
+  const { db } = await import("@patchsmith/db");
+
+  return db;
+};
 
 export class AppAgentThreadError extends Error {
   constructor() {
@@ -15,13 +27,14 @@ export class AppAgentThreadError extends Error {
 /** Call only after authorizing the app. An explicit ID always means resume. */
 export const resolveAppAgentThread = async (
   appId: string,
-  threadId?: string
+  threadId?: string,
+  loadDatabase: () => Promise<ThreadDatabase> = loadThreadDatabase
 ) => {
   if (threadId !== undefined && !threadIdSchema.safeParse(threadId).success) {
     throw new AppAgentThreadError();
   }
 
-  const { db } = await import("@patchsmith/db");
+  const db = await loadDatabase();
   const { appAgentThread } = await import("@patchsmith/db/schema/apps");
 
   if (threadId !== undefined) {

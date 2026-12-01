@@ -54,11 +54,10 @@
   },
   "dependencies": {
     "@opentelemetry/api": "catalog:",
-    "@orpc/experimental-effect": "catalog:",
+    "@orpc/effect": "catalog:",
     "@orpc/openapi": "catalog:",
     "@orpc/server": "catalog:",
     "@orpc/zod": "catalog:",
-    "@patchsmith/agent": "workspace:*",
     "@patchsmith/agent-fx": "workspace:*",
     "@patchsmith/api-utils": "workspace:*",
     "@patchsmith/app": "workspace:*",
@@ -72,12 +71,12 @@
     "ai": "catalog:",
     "drizzle-orm": "catalog:",
     "effect": "catalog:",
-    "workflow": "5.2.2",
+    "workflow": "5.8.0",
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "0.5.10",
-    "@modelcontextprotocol/client": "2.3.1",
+    "@electric-sql/pglite": "0.6.1",
+    "@modelcontextprotocol/client": "2.4.0",
     "@opentelemetry/sdk-trace-base": "catalog:",
     "@patchsmith/config": "workspace:*",
     "@types/node": "catalog:",

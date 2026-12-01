@@ -36,7 +36,7 @@
   "dependencies": {
     "@orpc/client": "catalog:",
     "@orpc/server": "catalog:",
-    "@patchsmith/agent": "workspace:*",
+    "@patchsmith/agent-fx": "workspace:*",
     "@patchsmith/api-utils": "workspace:*",
     "@patchsmith/auth": "workspace:*",
     "@patchsmith/db": "workspace:*",
@@ -44,13 +44,13 @@
     "@patchsmith/flags": "workspace:*",
     "@patchsmith/kv": "workspace:*",
     "@patchsmith/observability": "workspace:*",
-    "@vercel/functions": "^3.10.1",
+    "@vercel/functions": "^3.12.0",
     "drizzle-orm": "catalog:",
     "nanoid": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "0.5.10",
+    "@electric-sql/pglite": "0.6.1",
     "@patchsmith/config": "workspace:*",
     "@types/node": "catalog:",
     "typescript": "catalog:"

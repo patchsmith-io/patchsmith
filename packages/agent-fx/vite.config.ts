@@ -8,7 +8,13 @@ export default defineConfig({
   pack: {
     deps: { neverBundle: Object.keys(packageJson.dependencies) },
     dts: true,
-    entry: ["src/index.ts", "src/workflows.ts"],
+    entry: [
+      "src/index.ts",
+      "src/mcp.ts",
+      "src/source-export.ts",
+      "src/threads.ts",
+      "src/workflows.ts",
+    ],
     format: "esm",
     plugins: [
       {

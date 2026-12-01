@@ -145,7 +145,7 @@ export const openAgentTui = async (
     sendMessages: async ({ messages, abortSignal }) => {
       if (resume !== undefined) {
         // Settle the disconnected turn before submitting this follow-up.
-        // Its full history lives in Pi's journal, even if the terminal missed it.
+        // The workflow saves the conversation even if the terminal missed it.
         for await (const _chunk of readTurn(abortSignal)) {
           /* consume */
         }

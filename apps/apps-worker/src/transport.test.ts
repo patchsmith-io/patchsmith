@@ -1,9 +1,6 @@
 import { createORPCClient } from "@orpc/client";
 import { RPCLink } from "@orpc/client/fetch";
-import {
-  createEffectClient,
-  catchORPCErrorCode,
-} from "@orpc/experimental-effect";
+import { createEffectClient, catchORPCErrorCode } from "@orpc/effect";
 import { call, createRouterClient } from "@orpc/server";
 import type { PlatformClient } from "@patchsmith/app/protocol";
 import { Effect } from "effect";

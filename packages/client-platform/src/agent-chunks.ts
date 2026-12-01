@@ -116,6 +116,27 @@ const chunks = {
     type: v.literal("start"),
   }),
   "start-step": v.looseObject({ type: v.literal("start-step") }),
+  "steering-message": v.looseObject({
+    id: v.string(),
+    parts: v.array(
+      v.union([
+        v.looseObject({
+          providerMetadata,
+          text: v.string(),
+          type: v.literal("text"),
+        }),
+        v.looseObject({
+          filename: v.optional(v.string()),
+          mediaType: v.string(),
+          providerMetadata,
+          providerReference: v.optional(v.record(v.string(), v.string())),
+          type: v.literal("file"),
+          url: v.string(),
+        }),
+      ])
+    ),
+    type: v.literal("steering-message"),
+  }),
   "text-delta": v.looseObject({
     type: v.literal("text-delta"),
     ...text,

@@ -173,8 +173,6 @@ it("typechecks and bundles examples with scaffold imports and the public SDK", a
         "../../../agent-fx/src/skills/hooks.md",
         "../../../agent-fx/src/skills/frontend.md",
         "../../../agent-fx/src/skills/views.md",
-        "../../../agent/src/skills/references/drafts.md",
-        "../../../agent/src/skills/references/local-state.md",
       ].map(
         async (filename) =>
           await readFile(new URL(filename, import.meta.url), "utf-8")

@@ -1,4 +1,3 @@
-import { runPromise } from "@orpc/experimental-effect";
 import { ORPCError } from "@orpc/server";
 import { runtimeServiceAuthorized } from "@patchsmith/api-utils/app-auth";
 import { Effect } from "effect";
@@ -51,4 +50,4 @@ export const runtimeProjectAccessEffect = (
 export const runtimeProjectAccess = async (
   request: Request,
   secret: string | undefined
-) => await runPromise(runtimeProjectAccessEffect(request, secret));
+) => await Effect.runPromise(runtimeProjectAccessEffect(request, secret));

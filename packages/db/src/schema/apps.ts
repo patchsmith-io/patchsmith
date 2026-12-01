@@ -116,7 +116,7 @@ const AppSchema = createSelectSchema(app, {
 
 export type App = z.output<typeof AppSchema>;
 
-/** Independent conversations for an app; their snapshots retain Pi journals. */
+/** Independent conversations for an app, with persisted resume checkpoints. */
 export const appAgentThread = pgTable(
   "app_agent_thread",
   {

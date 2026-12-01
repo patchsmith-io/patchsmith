@@ -1,6 +1,6 @@
 import { OpenAPIHandler } from "@orpc/openapi/fetch";
 import { call, asyncIteratorToUnproxiedDataStream } from "@orpc/server";
-import { AppAgentThreadError } from "@patchsmith/agent/threads";
+import { AppAgentThreadError } from "@patchsmith/agent-fx/threads";
 import {
   issueAgentToken,
   verifyAgentToken,
@@ -591,9 +591,10 @@ describe("platform app chat", () => {
     });
     let complete = false;
 
-    const consuming = consume().then(() => {
+    const consuming = (async () => {
+      await consume();
       complete = true;
-    });
+    })();
 
     await (async () => {
       const {

@@ -1,4 +1,4 @@
-import { AppAgentThreadError } from "@patchsmith/agent/threads";
+import { AppAgentThreadError } from "@patchsmith/agent-fx/threads";
 import { verifyAgentToken } from "@patchsmith/api-utils/agent-token";
 import type { UIMessageChunk } from "ai";
 import {
