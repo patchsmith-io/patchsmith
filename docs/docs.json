@@ -20,6 +20,7 @@
       {
         "group": "App Capabilities",
         "pages": [
+          "concepts/scopes",
           "concepts/slots",
           "concepts/views",
           "concepts/components",
@@ -29,7 +30,13 @@
       },
       {
         "group": "Writing apps",
-        "pages": ["writing-apps/overview", "writing-apps/ui"]
+        "pages": [
+          "writing-apps/overview",
+          "writing-apps/ui",
+          "writing-apps/backend",
+          "writing-apps/assets",
+          "writing-apps/deployment"
+        ]
       }
     ],
     "global": {

@@ -1,0 +1,27 @@
+---
+title: "Deploy your app"
+description: "Connect the CLI to your host and publish an app update."
+---
+
+From your app directory, sign in to the host configured in `patchsmith.config.ts`. Complete the approval prompt, then check which scope you’re using.
+
+```sh
+npx patchsmith login
+npx patchsmith whoami
+```
+
+## Build and deploy
+
+```sh
+npx patchsmith deploy
+```
+
+On your first deploy, the CLI offers to create an app and save its ID in your config. Keep that ID to publish future updates to the same app. To target an existing app explicitly, pass `--app-id <id>`.
+
+The build clears its output directory (`.patchsmith/` by default). Keep source files and database migrations outside that directory.
+
+## Update an app
+
+When the host contract changes, run `npx patchsmith generate` to refresh the bindings. Run it again after adding or moving a function router so the generated function registry picks up the change. Fix any type errors, then run `npx patchsmith deploy` again.
+
+To check the result, open the host with the installation’s scope and visit a [slot](/concepts/slots) your app supplies a view for.

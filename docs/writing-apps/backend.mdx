@@ -1,0 +1,41 @@
+---
+title: "Functions and data"
+description: "Call your app’s backend from a view and store data for an installation."
+---
+
+Every app has a private backend. Use a query to read data, a mutation to change it, and an action to call an external service. To work with records owned by the host product, use a [host tool](/concepts/tools).
+
+## Call a function from a view
+
+The starter app includes this query:
+
+```ts functions/greeting.router.ts
+import { defineRouter } from "patchsmith/server";
+import * as v from "valibot";
+
+import { fn } from "#db";
+
+const getGreeting = fn.query
+  .input(v.object({ name: v.string() }))
+  .handler(({ input }) => `Hello, ${input.name}!`);
+
+export default defineRouter({ getGreeting });
+```
+
+The filename gives the router its name. After adding or moving a router, run `npx patchsmith generate` to refresh the typed API. Inside a view component, call the query with the input its schema expects:
+
+```tsx
+const greeting = useQuery(api.greeting.getGreeting, { name: "Sam" });
+```
+
+Import `useQuery` from `patchsmith/client` and `api` from `#patchsmith`. Read `greeting.isLoading`, `greeting.error`, and `greeting.data` to render each state.
+
+## Store installation data
+
+Each installation that uses a database gets its own SQLite data, which persists across app deployments. Define tables in `db/schema.ts` and their relationships in `db/relations.ts`. After changing the schema, generate a migration from the app directory:
+
+```sh
+npx patchsmith db generate
+```
+
+Review the generated files in `db/migrations/` and commit them with the schema change before you [deploy](/writing-apps/deployment).

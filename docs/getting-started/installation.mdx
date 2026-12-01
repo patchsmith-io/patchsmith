@@ -92,7 +92,7 @@ bun add patchsmith@beta valibot @valibot/to-json-schema
 </Step>
 <Step title="Define the shared contract">
 
-Create `src/lib/patchsmith.ts` to define the contract between installed apps and your platform. It declares [components](/concepts/components), [views](/concepts/views), [slots](/concepts/slots), and scopes that identify an installation’s owner. Both your server and frontend import this file, so keep server credentials and logic elsewhere.
+Create `src/lib/patchsmith.ts` to define the contract between installed apps and your platform. It declares [components](/concepts/components), [views](/concepts/views), [slots](/concepts/slots), and [scopes](/concepts/scopes) that identify an installation’s owner. Both your server and frontend import this file, so keep server credentials and logic elsewhere.
 
 <Tip>
   Breaking contract changes, like removing a component or requiring a field, can
