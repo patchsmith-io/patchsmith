@@ -1,0 +1,21 @@
+packages/auth/package.json
+  s_a0a3f9fafe556d::t_a3becef38d7314 48
+pnpm-lock.yaml
+  s_a0a3f9fafe556d::t_2a4d600d2f6fb7 1017-1018
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c3eb4b548d80fb49037365376cffa6f87ef0fcf4",
+  "prompts": {},
+  "sessions": {
+    "s_a0a3f9fafe556d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1d76b-ab36-7d23-8fd9-a62f016642e5",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Alfie Jones <alfie.jones@hotmail.co.uk>"
+    }
+  }
+}
