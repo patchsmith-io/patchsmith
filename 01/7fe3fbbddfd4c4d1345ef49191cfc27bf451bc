@@ -1,0 +1,52 @@
+packages/cli/turbo.json
+  s_a0a3f9fafe556d::t_9df42774840af5 8
+packages/api-platform/src/app-agent-mcp.ts
+  s_a0a3f9fafe556d::t_79db874e89248d 4,8-9
+packages/agent-fx/vite.config.ts
+  s_a0a3f9fafe556d::t_cb8edb09809fa7 11-17
+packages/db/src/schema/apps.ts
+  s_a0a3f9fafe556d::t_9df42774840af5 119
+packages/api-platform/src/routes/app-agent.test.ts
+  s_a0a3f9fafe556d::t_79db874e89248d 3
+apps/web/src/server/api/mcp.ts
+  s_a0a3f9fafe556d::t_79db874e89248d 1
+packages/agent-fx/package.json
+  s_a0a3f9fafe556d::t_79db874e89248d 22-34,38,49,60-61
+packages/api-platform/src/routes/app-agent.ts
+  s_a0a3f9fafe556d::t_79db874e89248d 8
+packages/api-platform/src/app-agent-mcp.test.ts
+  s_a0a3f9fafe556d::t_79db874e89248d 1
+packages/api/package.json
+  s_a0a3f9fafe556d::t_79db874e89248d 39
+packages/api/src/routers/apps.ts
+  s_a0a3f9fafe556d::t_79db874e89248d 6
+packages/cli/src/agent-tui.ts
+  s_a0a3f9fafe556d::t_9df42774840af5 148
+packages/api-platform/src/services.ts
+  s_a0a3f9fafe556d::t_79db874e89248d 150
+packages/agent-fx/README.md
+  s_a0a3f9fafe556d::t_9df42774840af5 7
+  s_a0a3f9fafe556d::t_79db874e89248d 15,32-100
+packages/agent-fx/src/threads.test.ts
+  s_a0a3f9fafe556d::t_95da4b28be37a7 4,19,23,64,72,79,96,99-104
+packages/agent-fx/src/threads.ts
+  s_a0a3f9fafe556d::t_d11ed0221d8a54 7-10
+pnpm-lock.yaml
+  s_a0a3f9fafe556d::t_3a0d7caf83170e 625,630-632,638,662,725,727,11797,15182-15183,17539,18120
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "017fe3fbbddfd4c4d1345ef49191cfc27bf451bc",
+  "prompts": {},
+  "sessions": {
+    "s_a0a3f9fafe556d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1d76b-ab36-7d23-8fd9-a62f016642e5",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Alfie Jones <alfie.jones@hotmail.co.uk>"
+    }
+  }
+}
