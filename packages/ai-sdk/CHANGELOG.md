@@ -1,5 +1,16 @@
 # @patchsmith/ai-sdk
 
+## 0.1.0-beta.73
+
+### Patch Changes
+
+- 8d6a836: Upgrade runtime dependencies to the latest compatible releases that meet the three-day minimum release age, including the renamed oRPC Effect adapter.
+
+  Refresh the generated Lucide icon catalogue and support the AI SDK steering-message stream chunk.
+
+- Updated dependencies [8d6a836]
+  - @patchsmith/core@0.1.0-beta.73
+
 ## 0.1.0-beta.72
 
 ### Patch Changes
