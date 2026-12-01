@@ -1,0 +1,36 @@
+packages/api-platform/src/run-effect.ts
+  s_a0a3f9fafe556d::t_ae64c4a294ac7f 3
+packages/agent/src/session-store.ts
+  s_a0a3f9fafe556d::t_7685e2d042f17a 8,123
+  s_a0a3f9fafe556d::t_1557828c278612 118-122,165
+  s_a0a3f9fafe556d::t_ae64c4a294ac7f 124
+  s_a0a3f9fafe556d::t_115238ab13c1e1 125-126
+packages/agent/README.md
+  s_a0a3f9fafe556d::t_ae64c4a294ac7f 36,40
+  s_a0a3f9fafe556d::t_7354f008b554a7 41
+packages/agent/src/session-store.test.ts
+  s_a0a3f9fafe556d::t_1557828c278612 57-64,66,267-272,277,286,290-310
+  s_a0a3f9fafe556d::t_afec9755cd8372 311-312
+packages/agent/src/sandbox.ts
+  s_a0a3f9fafe556d::t_ae64c4a294ac7f 152
+packages/agent/src/threads.ts
+  s_a0a3f9fafe556d::t_ae64c4a294ac7f 7-9,13,15-18,51-53
+  s_a0a3f9fafe556d::t_1557828c278612 10-12,47-48,50
+  s_a0a3f9fafe556d::t_7685e2d042f17a 6,49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "03b1919a13513a58f8ae7c2f9afcbf777265d6de",
+  "prompts": {},
+  "sessions": {
+    "s_a0a3f9fafe556d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1d76b-ab36-7d23-8fd9-a62f016642e5",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Alfie Jones <alfie.jones@hotmail.co.uk>"
+    }
+  }
+}
