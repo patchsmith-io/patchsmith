@@ -1,0 +1,40 @@
+packages/agent-fx/src/threads.ts
+  s_a0a3f9fafe556d::t_260686a1edf888 2
+  s_a0a3f9fafe556d::t_5c65a813b01d5b 7-10
+  s_a0a3f9fafe556d::t_3a3a0ba753f535 12-16
+  s_a0a3f9fafe556d::t_59a453c983720f 11,17,30-31,37
+packages/api-platform/src/app-runtime/view-resolution.test.ts
+  s_a0a3f9fafe556d::t_59a453c983720f 368
+packages/api-utils/package.json
+  s_a0a3f9fafe556d::t_2ca478756e9ab0 70
+packages/api-utils/src/rate-limiting.test.ts
+  s_a0a3f9fafe556d::t_2ca478756e9ab0 3-4,19-24,46-50,81
+  s_a0a3f9fafe556d::t_5c65a813b01d5b 6-10
+  s_a0a3f9fafe556d::t_27fd9e9ea5c5f7 13-16
+  s_a0a3f9fafe556d::t_36ab9344200510 18
+packages/agent-fx/src/threads.test.ts
+  s_a0a3f9fafe556d::t_469a4eb4804643 25-27
+  s_a0a3f9fafe556d::t_c0b0125e6a285c 84-94,105-107
+  s_a0a3f9fafe556d::t_59a453c983720f 60,73,75,80-81,99
+  s_a0a3f9fafe556d::t_0e6ebbc00b89d8 28
+packages/api-utils/src/rate-limiting.ts
+  s_a0a3f9fafe556d::t_2ca478756e9ab0 8,12-20
+pnpm-lock.yaml
+  s_a0a3f9fafe556d::t_1a62937c8ba2f8 896-898
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e262cb272dea798f75b66879baff6f2a274c28e7",
+  "prompts": {},
+  "sessions": {
+    "s_a0a3f9fafe556d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1d76b-ab36-7d23-8fd9-a62f016642e5",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Alfie Jones <alfie.jones@hotmail.co.uk>"
+    }
+  }
+}
