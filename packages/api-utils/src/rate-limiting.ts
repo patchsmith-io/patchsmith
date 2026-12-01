@@ -5,17 +5,19 @@ import { MemoryRateLimiter } from "@orpc/ratelimit/memory";
 import { UpstashRateLimiter } from "@orpc/ratelimit/upstash";
 import type { Context, MiddlewareOptions } from "@orpc/server";
 import { getKV } from "@patchsmith/kv";
+import type { KV } from "@patchsmith/kv";
 
 export { RateLimitHandlerPlugin } from "@orpc/ratelimit";
 
-export const createRateLimiter = ({
-  maxRequests,
-  window,
-}: {
-  maxRequests: number;
-  window: number;
-}): RateLimiter => {
-  const kv = getKV();
+type RateLimiterKV =
+  | Pick<KV<"upstash">, "engine" | "type">
+  | { engine: Pick<KV<"redis">["engine"], "eval">; type: "redis" }
+  | null;
+
+export const createRateLimiter = (
+  { maxRequests, window }: { maxRequests: number; window: number },
+  kv: RateLimiterKV = getKV()
+): RateLimiter => {
   const options = { maxRequests, prefix: "patchsmith:ratelimit:", window };
 
   if (kv?.type === "upstash") {

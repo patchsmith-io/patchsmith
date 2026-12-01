@@ -1,25 +1,27 @@
 import { os } from "@orpc/server";
 import { RPCHandler } from "@orpc/server/fetch";
-import { beforeEach, expect, it, vi } from "vite-plus/test";
+import { Redis } from "@upstash/redis";
+import { expect, it, vi } from "vite-plus/test";
 
-const mocks = vi.hoisted(() => ({ getKV: vi.fn() }));
-
-vi.mock("@patchsmith/kv", () => ({ getKV: mocks.getKV }));
-
-const { createRateLimiter, ratelimitMiddleware, RateLimitHandlerPlugin } =
-  await import("./rate-limiting");
-
-beforeEach(() => {
-  mocks.getKV.mockReset().mockReturnValue(null);
-});
+import {
+  createRateLimiter,
+  ratelimitMiddleware,
+  RateLimitHandlerPlugin,
+} from "./rate-limiting";
 
 it("uses the Upstash Redis adapter for weighted fixed-window limits", async () => {
-  const evalScript = vi.fn().mockResolvedValue([1, 2, 900]);
-  mocks.getKV.mockReturnValue({
-    engine: { eval: evalScript },
-    type: "upstash",
+  const redis = new Redis({
+    enableAutoPipelining: false,
+    token: "test",
+    url: "https://redis.example.invalid",
   });
-  const limiter = createRateLimiter({ maxRequests: 3, window: 1000 });
+
+  const evalScript = vi.spyOn(redis, "eval").mockResolvedValue([1, 2, 900]);
+
+  const limiter = createRateLimiter(
+    { maxRequests: 3, window: 1000 },
+    { engine: redis, type: "upstash" }
+  );
 
   await expect(limiter.limit("user:1", { weight: 2 })).resolves.toMatchObject({
     limit: 3,
@@ -41,8 +43,11 @@ it("uses the Upstash Redis adapter for weighted fixed-window limits", async () =
 
 it("uses the existing ioredis connection with prefixed keys and a millisecond window", async () => {
   const evalScript = vi.fn().mockResolvedValue([1, 2, 900]);
-  mocks.getKV.mockReturnValue({ engine: { eval: evalScript }, type: "redis" });
-  const limiter = createRateLimiter({ maxRequests: 3, window: 1000 });
+
+  const limiter = createRateLimiter(
+    { maxRequests: 3, window: 1000 },
+    { engine: { eval: evalScript }, type: "redis" }
+  );
 
   await expect(limiter.limit("user:1", { weight: 2 })).resolves.toMatchObject({
     limit: 3,
@@ -73,7 +78,7 @@ const requestImplementation = () =>
   });
 
 it("deduplicates the limiter per request and returns HTTP 429 with retry headers", async () => {
-  const limiter = createRateLimiter({ maxRequests: 1, window: 60_000 });
+  const limiter = createRateLimiter({ maxRequests: 1, window: 60_000 }, null);
   const limit = vi.spyOn(limiter, "limit");
   const middleware = ratelimitMiddleware(limiter, () => "user:1");
 

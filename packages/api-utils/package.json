@@ -67,6 +67,7 @@
   "devDependencies": {
     "@patchsmith/config": "workspace:*",
     "@types/node": "catalog:",
+    "@upstash/redis": "^1.41.1",
     "typescript": "catalog:"
   },
   "engines": {

@@ -893,6 +893,9 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
+      '@upstash/redis':
+        specifier: ^1.41.1
+        version: 1.41.1
       typescript:
         specifier: 'catalog:'
         version: 7.0.2

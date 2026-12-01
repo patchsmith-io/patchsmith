@@ -16,19 +16,15 @@ import {
 
 import { AppAgentThreadError, resolveAppAgentThread } from "./threads";
 
-const mockDb = vi.hoisted(() => vi.fn<() => ReturnType<typeof drizzle>>());
-
-vi.mock("@patchsmith/db", () => ({
-  get db() {
-    return mockDb();
-  },
-}));
-
 const appId = "a3e7568a-c4f7-4ac0-8c35-71ff0f4cd002";
 const otherAppId = "dc0b71e8-8524-479f-b944-4590647e2af4";
 
 const client = new PGlite();
 const database = drizzle({ client });
+
+const loadDatabase = vi
+  .fn<() => Promise<typeof database>>()
+  .mockResolvedValue(database);
 
 beforeAll(async () => {
   // App identity is the fixture; both agent DDL changes come from Drizzle CLI.
@@ -61,7 +57,7 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
-  mockDb.mockReset().mockReturnValue(database);
+  loadDatabase.mockClear();
   await client.exec("TRUNCATE app_agent_lease, app_agent_thread");
 });
 
@@ -74,34 +70,40 @@ describe("app agent threads", () => {
     "rejects malformed thread ID %j before accessing the database",
     async (threadId) => {
       await expect(
-        resolveAppAgentThread(appId, threadId)
+        resolveAppAgentThread(appId, threadId, loadDatabase)
       ).rejects.toBeInstanceOf(AppAgentThreadError);
-      expect(mockDb).not.toHaveBeenCalled();
+      expect(loadDatabase).not.toHaveBeenCalled();
     }
   );
 
   it("creates independent threads by default and resumes only an explicit existing ID", async () => {
-    const first = await resolveAppAgentThread(appId);
-    const second = await resolveAppAgentThread(appId);
+    const first = await resolveAppAgentThread(appId, undefined, loadDatabase);
+    const second = await resolveAppAgentThread(appId, undefined, loadDatabase);
     expect(second).not.toBe(first);
-    await expect(resolveAppAgentThread(appId, first)).resolves.toBe(first);
-    await expect(resolveAppAgentThread(otherAppId, first)).rejects.toThrow(
-      "Thread not found"
-    );
     await expect(
-      resolveAppAgentThread(appId, "56f50b46-cc17-43ae-a04b-6a8c32a4c788")
+      resolveAppAgentThread(appId, first, loadDatabase)
+    ).resolves.toBe(first);
+    await expect(
+      resolveAppAgentThread(otherAppId, first, loadDatabase)
+    ).rejects.toThrow("Thread not found");
+    await expect(
+      resolveAppAgentThread(
+        appId,
+        "56f50b46-cc17-43ae-a04b-6a8c32a4c788",
+        loadDatabase
+      )
     ).rejects.toThrow("Thread not found");
   });
 
   it("rejects invalidated threads", async () => {
-    const id = await resolveAppAgentThread(appId);
+    const id = await resolveAppAgentThread(appId, undefined, loadDatabase);
     await database
       .update(appAgentThread)
       .set({ invalidatedAt: new Date() })
       .where(eq(appAgentThread.id, id));
 
-    await expect(resolveAppAgentThread(appId, id)).rejects.toBeInstanceOf(
-      AppAgentThreadError
-    );
+    await expect(
+      resolveAppAgentThread(appId, id, loadDatabase)
+    ).rejects.toBeInstanceOf(AppAgentThreadError);
   });
 });

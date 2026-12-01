@@ -365,6 +365,7 @@ it("does not start a backend after cancellation during session issuance", async 
       signal: controller.signal,
     })
   ).rejects.toThrow();
+  expect(options.createSession).toHaveBeenCalledOnce();
   expect(options.fetch).not.toHaveBeenCalled();
 });
 
