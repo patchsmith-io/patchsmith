@@ -1,4 +1,4 @@
-import { handlerGen, middlewareGen } from "@orpc/experimental-effect";
+import { handlerGen, middlewareGen } from "@orpc/effect";
 import {
   encodeHibernationRPCEvent,
   HibernationAsyncIteratorClass,

@@ -147,7 +147,7 @@ export const createHttpHandler = (router: Router<Context>) => {
   });
 
   return new OpenAPIHandler(router, {
-    customErrorResponseBodyEncoder: (error) =>
+    errorResponseBodyEncoder: (error) =>
       new Blob([error.message], { type: "text/plain; charset=utf-8" }),
     interceptors: [
       async (options) => {

@@ -50,7 +50,7 @@
   "devDependencies": {
     "@patchsmith/config": "workspace:*",
     "@types/node": "catalog:",
-    "happy-dom": "^21.0.3",
+    "happy-dom": "^21.0.4",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:"

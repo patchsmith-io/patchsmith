@@ -34,19 +34,19 @@
     "lint:fix": "vp lint --fix ."
   },
   "dependencies": {
-    "@aws-sdk/client-sesv2": "^3.1152.0",
+    "@aws-sdk/client-sesv2": "^3.1179.0",
     "@patchsmith/env": "workspace:*",
     "@patchsmith/observability": "workspace:*",
-    "@react-email/render": "^2.1.1",
-    "nodemailer": "^10.1.2",
+    "@react-email/render": "^2.3.1",
+    "nodemailer": "^10.6.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "react-email": "6.11.3",
+    "react-email": "6.11.17",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@patchsmith/config": "workspace:*",
-    "@react-email/ui": "6.11.3",
+    "@react-email/ui": "6.11.17",
     "@types/node": "catalog:",
     "@types/nodemailer": "^8.0.2",
     "@types/react": "catalog:",

@@ -9,11 +9,10 @@ it("waits for the matching host reply without scheduling an iframe timer", async
   const scheduler = createCanvasFrameScheduler(send);
   let completed = false;
 
-  const wait = scheduler
-    .wait(1000 / 35, new AbortController().signal)
-    .then(() => {
-      completed = true;
-    });
+  const wait = (async () => {
+    await scheduler.wait(1000 / 35, new AbortController().signal);
+    completed = true;
+  })();
 
   try {
     expect(send).toHaveBeenCalledExactlyOnceWith({
@@ -48,9 +47,10 @@ it("cancels a long wait and ignores its late reply when a replacement is pending
   expect(send).toHaveBeenLastCalledWith({ sequence: 1, type: "cancelWait" });
   let completed = false;
 
-  const next = scheduler.wait(10, new AbortController().signal).then(() => {
+  const next = (async () => {
+    await scheduler.wait(10, new AbortController().signal);
     completed = true;
-  });
+  })();
 
   scheduler.receive(1);
   await Promise.resolve();

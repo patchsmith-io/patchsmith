@@ -1,4 +1,4 @@
-import { middlewareGen } from "@orpc/experimental-effect";
+import { middlewareGen } from "@orpc/effect";
 import { openapi } from "@orpc/openapi";
 import { ORPCError, os } from "@orpc/server";
 import { devDelayMiddleware } from "@patchsmith/api-utils/dev-delay";

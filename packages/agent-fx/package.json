@@ -29,17 +29,17 @@
     "lint:fix": "vp lint --fix ."
   },
   "dependencies": {
-    "@ai-sdk/harness": "1.0.154",
-    "@ai-sdk/harness-fx": "1.0.69",
-    "@ai-sdk/sandbox-vercel": "1.0.154",
-    "@ai-sdk/workflow-harness": "1.0.154",
+    "@ai-sdk/harness": "1.0.196",
+    "@ai-sdk/harness-fx": "1.0.113",
+    "@ai-sdk/sandbox-vercel": "1.0.196",
+    "@ai-sdk/workflow-harness": "1.0.196",
     "@patchsmith/db": "workspace:*",
     "@patchsmith/env": "workspace:*",
-    "@vercel/oidc": "4.0.1",
-    "@vercel/sandbox": "3.8.0",
-    "ai": "catalog:fx",
+    "@vercel/oidc": "5.0.0",
+    "@vercel/sandbox": "3.9.1",
+    "ai": "catalog:",
     "drizzle-orm": "catalog:",
-    "workflow": "5.2.2",
+    "workflow": "5.8.0",
     "zod": "catalog:"
   },
   "devDependencies": {

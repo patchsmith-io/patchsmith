@@ -6,7 +6,6 @@ import { fileURLToPath } from "node:url";
 import { drizzle } from "drizzle-orm/node-sqlite";
 
 import { env } from "../env";
-import * as schema from "./schema";
 
 const { dirname, resolve } = nodePath;
 
@@ -21,7 +20,7 @@ const sqlite = new DatabaseSync(databasePath);
 
 sqlite.exec("PRAGMA foreign_keys = ON");
 
-export const db = drizzle({ client: sqlite, schema });
+export const db = drizzle({ client: sqlite });
 
 // oxlint-disable-next-line oxc/no-barrel-file -- This file is a supported package or framework entry point; preserve its public exports.
 export * from "./schema";

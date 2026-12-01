@@ -90,6 +90,7 @@ export const Calendar = ({
   };
 
   const mergedClassNames: typeof defaultClassNames = { ...defaultClassNames };
+  const userClassNames: Record<string, string | undefined> = classNames ?? {};
 
   /* oxlint-disable typescript/no-unsafe-type-assertion -- The public generic API establishes this relationship; its runtime registry erases the type parameters. */
   for (const key of Object.keys(
@@ -97,13 +98,7 @@ export const Calendar = ({
   ) as (keyof typeof defaultClassNames)[]
   /* oxlint-enable typescript/no-unsafe-type-assertion */
   ) {
-    // SAFETY: The wrapper retains DayPicker's original mode and selection props while adding shared presentation defaults; its declared class keys come from DayPicker.
-    const userClass =
-      classNames?.[
-        /* oxlint-disable typescript/no-unsafe-type-assertion -- The wrapper retains DayPicker's original mode and selection props while adding shared presentation defaults; its declared class keys come from DayPicker. */
-        key as keyof typeof classNames
-        /* oxlint-enable typescript/no-unsafe-type-assertion */
-      ];
+    const userClass = userClassNames[key];
 
     const baseClass = defaultClassNames[key];
     mergedClassNames[key] =

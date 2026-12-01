@@ -43,6 +43,19 @@ const chunks = {
     type: "start",
   },
   "start-step": { type: "start-step" },
+  "steering-message": {
+    id: "steering",
+    parts: [
+      { text: "Use blue", type: "text" },
+      {
+        mediaType: "text/plain",
+        providerReference: { file: "reference" },
+        type: "file",
+        url: "https://example.com/file",
+      },
+    ],
+    type: "steering-message",
+  },
   "text-delta": { delta: "hello", id: "text", type: "text-delta" },
   "text-end": { id: "text", type: "text-end" },
   "text-start": { id: "text", type: "text-start" },

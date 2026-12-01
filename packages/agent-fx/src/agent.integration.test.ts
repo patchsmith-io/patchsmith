@@ -1,12 +1,16 @@
 import { execFile } from "node:child_process";
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
+import type { Stats } from "node:fs";
 import {
   mkdir,
   mkdtemp,
   readFile,
+  readdir,
   realpath,
   rm,
+  stat,
+  unlink,
   writeFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -19,7 +23,12 @@ import {
 } from "@ai-sdk/workflow-harness";
 import type { HarnessWorkflowChunk } from "@ai-sdk/workflow-harness";
 import { readUIMessageStream } from "ai";
-import type { Experimental_SandboxSession, UIMessageChunk } from "ai";
+import type {
+  Experimental_SandboxDirectoryEntry,
+  Experimental_SandboxFileStat,
+  Experimental_SandboxSession,
+  UIMessageChunk,
+} from "ai";
 import { expect, it, vi } from "vite-plus/test";
 
 import { env } from "#env";
@@ -37,12 +46,54 @@ const write = async (path: string, content: Uint8Array | string) => {
   await writeFile(path, content);
 };
 
+const fileType = (
+  entry: Pick<Stats, "isFile" | "isDirectory">
+): Experimental_SandboxFileStat["type"] => {
+  if (entry.isFile()) {
+    return "file";
+  }
+
+  return entry.isDirectory() ? "directory" : "other";
+};
+
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Node filesystem rejections enter here untyped; this boundary narrows ENOENT and rethrows other failures.
+const missingFile = (error: unknown): null => {
+  if (error instanceof Error && "code" in error && error.code === "ENOENT") {
+    return null;
+  }
+
+  throw error instanceof Error ? error : new Error(String(error));
+};
+
 /** The real fx adapter talks to this disposable filesystem and shell. */
 const localSession = (
   workspace: string,
   sessionHome: string
 ): Experimental_SandboxSession => ({
+  deleteFile: async ({ path }) => {
+    try {
+      await unlink(path);
+
+      return true;
+    } catch (error) {
+      missingFile(error);
+
+      return false;
+    }
+  },
   description: "Disposable fx integration fixture",
+  listDirectory: async ({ path }) => {
+    const entries = await readdir(path, { withFileTypes: true }).catch(
+      missingFile
+    );
+
+    return (
+      entries?.map((entry): Experimental_SandboxDirectoryEntry => ({
+        name: entry.name,
+        type: entry.isSymbolicLink() ? "symlink" : fileType(entry),
+      })) ?? null
+    );
+  },
   readBinaryFile: async ({ path }) => await bytes(path),
   readFile: async ({ path }) => {
     const content = await bytes(path);
@@ -83,6 +134,11 @@ const localSession = (
   },
   spawn: () => {
     throw new Error("fx must not spawn a sandbox bridge.");
+  },
+  stat: async ({ path }) => {
+    const entry = await stat(path).catch(missingFile);
+
+    return entry ? { size: entry.size, type: fileType(entry) } : null;
   },
   writeBinaryFile: async ({ path, content }) => {
     await write(path, content);
@@ -358,15 +414,13 @@ it.each([
       expect(resumeFrom.harnessId).toBe("fx");
       expect(JSON.stringify(resumeFrom)).not.toContain(token);
 
-      const savedState = await readFile(
-        join(
-          sessionHome,
-          ".ai-sdk/harness-fx",
-          createHash("sha256").update(input.threadId).digest("hex"),
-          "state.json"
-        ),
-        "utf-8"
+      expect(resumeFrom.data).toHaveProperty("session.provider", "gateway");
+      expect(resumeFrom.data).toHaveProperty(
+        "session.checkpoint",
+        expect.any(String)
       );
+      expect(existsSync(join(sessionHome, ".ai-sdk/harness-fx"))).toBe(false);
+      const savedState = JSON.stringify(resumeFrom.data);
 
       expect(savedState).not.toContain(token);
       expect(savedState).not.toContain(input.agentToken);

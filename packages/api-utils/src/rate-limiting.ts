@@ -2,13 +2,13 @@ import { ratelimit } from "@orpc/ratelimit";
 import type { RateLimiter } from "@orpc/ratelimit";
 import { BaseRedisRateLimiter } from "@orpc/ratelimit/base-redis";
 import { MemoryRateLimiter } from "@orpc/ratelimit/memory";
-import { UpstashRateLimiter } from "@orpc/ratelimit/upstash";
 import type { Context, MiddlewareOptions } from "@orpc/server";
 import { getKV } from "@patchsmith/kv";
 import { Ratelimit } from "@upstash/ratelimit";
 import { waitUntil as vercelWaitUntil } from "@vercel/functions";
 
 import { env } from "#env";
+import { createUpstashRateLimiter } from "#upstash-rate-limiter";
 
 export { RateLimitHandlerPlugin } from "@orpc/ratelimit";
 
@@ -28,9 +28,10 @@ export const createRateLimiter = ({
       redis: kv.engine,
     });
 
-    return new UpstashRateLimiter(upstashRatelimit, {
-      waitUntil: env.VERCEL === true ? vercelWaitUntil : undefined,
-    });
+    return createUpstashRateLimiter(
+      upstashRatelimit,
+      env.VERCEL === true ? vercelWaitUntil : undefined
+    );
   }
 
   if (kv?.type === "redis") {

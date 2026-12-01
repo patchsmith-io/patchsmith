@@ -204,21 +204,17 @@ export default defineConfig(({ mode }) => {
           tanstackStart({}),
           nitro({
             // Compile API services through Vite so Workflow transforms still apply.
-            experimental: {
-              vite: {
-                services: Object.fromEntries(
-                  apiFunctions.map(({ name }) => [
-                    `api_${name}`,
-                    {
-                      entry: resolve(
-                        import.meta.dirname,
-                        `src/server/api/${name}.ts`
-                      ),
-                    },
-                  ])
-                ),
-              },
-            },
+            services: Object.fromEntries(
+              apiFunctions.map(({ name }) => [
+                `api_${name}`,
+                {
+                  entry: resolve(
+                    import.meta.dirname,
+                    `src/server/api/${name}.ts`
+                  ),
+                },
+              ])
+            ),
             // Keep libfx beside its native addons and include all platform assets.
             traceDeps: ["libfx*"],
             // Workflow 5 still reads Nitro's legacy externals option when bundling steps.

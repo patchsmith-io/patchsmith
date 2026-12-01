@@ -28,7 +28,7 @@ const region = (label: string): HTMLElement => {
   const element = document.querySelector(`section[aria-label="${label}"]`);
 
   if (!(element instanceof HTMLElement)) {
-    throw new Error(`Missing ${label}.`);
+    throw new TypeError(`Missing ${label}.`);
   }
 
   return element;

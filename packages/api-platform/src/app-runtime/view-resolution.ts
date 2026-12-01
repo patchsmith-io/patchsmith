@@ -213,7 +213,7 @@ export const resolveRuntimeViews = <TApp extends RuntimeInstallation>(
                   };
 
             const decoded = contextValues.parse(
-              contextSerializer.deserialize(serialized)
+              contextSerializer.deserializeJson(serialized)
             );
 
             decodedContexts.set(context.path, decoded);

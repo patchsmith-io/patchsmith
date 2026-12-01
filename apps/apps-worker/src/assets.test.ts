@@ -462,7 +462,7 @@ it.each(["R2", "cache"])(
       (async () => {
         for await (const value of body) {
           if (!(value instanceof Uint8Array)) {
-            throw new Error("Expected asset bytes");
+            throw new TypeError("Expected asset bytes");
           }
 
           deliveredBytes += value.byteLength;

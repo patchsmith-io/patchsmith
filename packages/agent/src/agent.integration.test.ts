@@ -1,11 +1,15 @@
 import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
+import type { Stats } from "node:fs";
 import {
   mkdir,
   mkdtemp,
   readFile,
+  readdir,
   realpath,
   rm,
+  stat,
+  unlink,
   writeFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -17,7 +21,11 @@ import {
   runHarnessAgentStep,
 } from "@ai-sdk/workflow-harness";
 import type { HarnessWorkflowChunk } from "@ai-sdk/workflow-harness";
-import type { Experimental_SandboxSession } from "ai";
+import type {
+  Experimental_SandboxDirectoryEntry,
+  Experimental_SandboxFileStat,
+  Experimental_SandboxSession,
+} from "ai";
 import { expect, it, vi } from "vite-plus/test";
 
 import { createAppAgent } from "./agent";
@@ -43,12 +51,54 @@ const write = async (path: string, content: Uint8Array | string) => {
   await writeFile(path, content);
 };
 
+const fileType = (
+  entry: Pick<Stats, "isFile" | "isDirectory">
+): Experimental_SandboxFileStat["type"] => {
+  if (entry.isFile()) {
+    return "file";
+  }
+
+  return entry.isDirectory() ? "directory" : "other";
+};
+
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Node filesystem rejections enter here untyped; this boundary narrows ENOENT and rethrows other failures.
+const missingFile = (error: unknown): null => {
+  if (error instanceof Error && "code" in error && error.code === "ENOENT") {
+    return null;
+  }
+
+  throw error instanceof Error ? error : new Error(String(error));
+};
+
 /** Fixed test commands execute only against a disposable local workspace. */
 const localSession = (
   workspace: string,
   sessionHome: string
 ): Experimental_SandboxSession => ({
+  deleteFile: async ({ path }) => {
+    try {
+      await unlink(path);
+
+      return true;
+    } catch (error) {
+      missingFile(error);
+
+      return false;
+    }
+  },
   description: "Disposable local integration fixture",
+  listDirectory: async ({ path }) => {
+    const entries = await readdir(path, { withFileTypes: true }).catch(
+      missingFile
+    );
+
+    return (
+      entries?.map((entry): Experimental_SandboxDirectoryEntry => ({
+        name: entry.name,
+        type: entry.isSymbolicLink() ? "symlink" : fileType(entry),
+      })) ?? null
+    );
+  },
   readBinaryFile: async ({ path }) => await bytes(path),
   readFile: async ({ path }) => {
     const content = await bytes(path);
@@ -84,6 +134,11 @@ const localSession = (
     throw new Error(
       "Pi should use the filesystem/shell API, not spawn a bridge."
     );
+  },
+  stat: async ({ path }) => {
+    const entry = await stat(path).catch(missingFile);
+
+    return entry ? { size: entry.size, type: fileType(entry) } : null;
   },
   writeBinaryFile: async ({ path, content }) => {
     await write(path, content);
@@ -336,7 +391,9 @@ it.each([
       }
 
       expect(resumeFrom.harnessId).toBe("pi");
-      expect(JSON.stringify(resumeFrom.data)).toMatch(/\.jsonl/u);
+      expect(resumeFrom.data).toHaveProperty("entries", expect.any(Array));
+      expect(JSON.stringify(resumeFrom.data)).toContain("Build a file");
+      expect(JSON.stringify(resumeFrom.data)).not.toContain(token);
       session = undefined;
       // A different workflow worker cannot rely on the previous worker's files.
       await rm(hostJournal, { force: true, recursive: true });

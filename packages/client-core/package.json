@@ -65,7 +65,7 @@
     "lint:fix": "vp lint --fix ."
   },
   "dependencies": {
-    "@nanostores/async": "0.1.0",
+    "@nanostores/async": "0.1.1",
     "@patchsmith/app": "workspace:*",
     "@patchsmith/core": "workspace:*",
     "@patchsmith/sandbox": "workspace:*",

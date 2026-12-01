@@ -1,4 +1,4 @@
-import { createORPCClient } from "@orpc/client";
+import { ConnectionClosedError, createORPCClient } from "@orpc/client";
 import { RPCLink as FetchLink } from "@orpc/client/fetch";
 import { RPCLink } from "@orpc/client/websocket";
 
@@ -139,7 +139,7 @@ export const createClient = (
           throw new AppError("UNAVAILABLE", "App client closed");
         }
 
-        const session = await getSession({ refresh: info.totalAttempt > 1 });
+        const session = await getSession({ refresh: info.totalAttempts > 1 });
 
         if (closed) {
           throw new AppError("UNAVAILABLE", "App client closed");
@@ -163,7 +163,6 @@ export const createClient = (
       reconnect: {
         delay: (info) =>
           info.attempt === 1 ? 0 : (options.retryDelayMs ?? 1000),
-        enabled: true,
       },
     })
   );
@@ -377,9 +376,16 @@ export const createClient = (
               break;
             }
 
-            const failure = appError(error);
+            const disconnected = error instanceof ConnectionClosedError;
 
-            if (!(error instanceof Error && error.name === "AbortError")) {
+            const failure = disconnected
+              ? new AppError("UNAVAILABLE", "App connection interrupted")
+              : appError(error);
+
+            if (
+              !disconnected &&
+              !(error instanceof Error && error.name === "AbortError")
+            ) {
               settings.onError?.(failure);
             }
 

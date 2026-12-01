@@ -1,4 +1,4 @@
-import { handlerGen } from "@orpc/experimental-effect";
+import { handlerGen } from "@orpc/effect";
 import { openapi } from "@orpc/openapi";
 import { ORPCError, RPCJsonSerializer } from "@orpc/server";
 import { appsRuntimeResolve } from "@patchsmith/client-platform/client";
@@ -31,7 +31,7 @@ const serializeContext = (context: ViewContextValues) =>
   Effect.gen(function* serializeValues() {
     const serialized = yield* Effect.try({
       catch: invalidContext,
-      try: () => contextSerializer.serialize(context),
+      try: () => contextSerializer.serializeJson(context),
     });
 
     const blobs =

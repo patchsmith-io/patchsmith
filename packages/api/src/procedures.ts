@@ -31,7 +31,7 @@ export const publicProcedure = o
     )
   );
 
-const requireAuth = o.middleware(({ context, next }) => {
+const requireAuth = o.middleware(async ({ context, next }) => {
   setSpanAttributes({
     "patchsmith.authenticated": Boolean(context.session && context.user),
     "patchsmith.middleware": "require_auth",
@@ -41,7 +41,7 @@ const requireAuth = o.middleware(({ context, next }) => {
     throw new ORPCError("UNAUTHORIZED");
   }
 
-  return next({
+  return await next({
     context: {
       session: context.session,
       user: context.user,

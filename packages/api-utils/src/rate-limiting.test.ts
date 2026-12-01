@@ -16,7 +16,7 @@ beforeEach(() => {
 });
 
 it("uses the existing ioredis connection with prefixed keys and a millisecond window", async () => {
-  const evalScript = vi.fn().mockResolvedValue([2, 900]);
+  const evalScript = vi.fn().mockResolvedValue([1, 2, 900]);
   mocks.getKV.mockReturnValue({ engine: { eval: evalScript }, type: "redis" });
   const limiter = createRateLimiter({ maxRequests: 3, window: 1000 });
 
@@ -30,12 +30,13 @@ it("uses the existing ioredis connection with prefixed keys and a millisecond wi
     1,
     "patchsmith:ratelimit:user:1",
     "2",
-    "1000"
+    "1000",
+    "3"
   );
 
-  evalScript.mockResolvedValueOnce([4, 900]);
+  evalScript.mockResolvedValueOnce([0, 2, 900]);
   await expect(limiter.limit("user:1", { weight: 2 })).resolves.toMatchObject({
-    remaining: 0,
+    remaining: 1,
     success: false,
   });
 });

@@ -591,9 +591,10 @@ describe("platform app chat", () => {
     });
     let complete = false;
 
-    const consuming = consume().then(() => {
+    const consuming = (async () => {
+      await consume();
       complete = true;
-    });
+    })();
 
     await (async () => {
       const {

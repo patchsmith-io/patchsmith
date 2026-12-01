@@ -1,4 +1,4 @@
-import { handlerGen, middlewareGen } from "@orpc/experimental-effect";
+import { handlerGen, middlewareGen } from "@orpc/effect";
 import { openapi } from "@orpc/openapi";
 import { ORPCError } from "@orpc/server";
 import { maxDeploymentBytes } from "@patchsmith/asset-delivery";

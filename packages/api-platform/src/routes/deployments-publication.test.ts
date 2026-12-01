@@ -1,4 +1,3 @@
-import { runPromise } from "@orpc/experimental-effect";
 import {
   app,
   appDeployment,
@@ -19,6 +18,7 @@ import {
 
 import type { Context } from "#context";
 import { publishDeployment } from "#deployments/verification";
+import { runEffect } from "#run-effect";
 import { canonicalizeScope } from "#scope";
 import { PlatformHttp } from "#services";
 import { createTestDb } from "#test/pglite";
@@ -219,11 +219,11 @@ describe("deployment publication ownership", () => {
       // Assert the error at the Effect boundary, without replacing the production verifier.
       if (Exit.isFailure(contender)) {
         await expect(
-          runPromise(Effect.failCause(contender.cause))
+          runEffect(Effect.failCause(contender.cause))
         ).rejects.toMatchObject({ code: "CONFLICT" });
       }
 
-      await expect(runPromise(state.publish())).resolves.toMatchObject({
+      await expect(runEffect(state.publish())).resolves.toMatchObject({
         status: "published",
       });
       // An interrupted storage promise can settle after the replacement has finished.
@@ -287,7 +287,7 @@ describe("deployment publication ownership", () => {
     await enqueueStarted.promise;
     controller.abort();
 
-    await expect(runPromise(state.publish())).resolves.toMatchObject({
+    await expect(runEffect(state.publish())).resolves.toMatchObject({
       status: "published",
     });
     expect(completed).toBe(false);
@@ -315,7 +315,7 @@ describe("deployment publication ownership", () => {
       CREATE TRIGGER fail_rollout BEFORE UPDATE ON app
       FOR EACH ROW EXECUTE FUNCTION fail_rollout();
     `);
-    await expect(runPromise(state.publish())).rejects.toMatchObject({
+    await expect(runEffect(state.publish())).rejects.toMatchObject({
       code: "INTERNAL_SERVER_ERROR",
     });
     expect(await state.storedDeployment()).toMatchObject({
@@ -329,7 +329,7 @@ describe("deployment publication ownership", () => {
     }
 
     await state.client.exec("DROP TRIGGER fail_rollout ON app");
-    await expect(runPromise(state.publish())).resolves.toMatchObject({
+    await expect(runEffect(state.publish())).resolves.toMatchObject({
       status: "published",
     });
     expect(state.enqueue).toHaveBeenCalledOnce();
@@ -338,7 +338,7 @@ describe("deployment publication ownership", () => {
   it.each([false, true])(
     "makes the first successful rollout choice final (%s)",
     async (rollout) => {
-      const published = await runPromise(state.publish(rollout));
+      const published = await runEffect(state.publish(rollout));
       expect(published.status).toBe("published");
       const expected = rollout ? published.id : state.previous.id;
       const selectedApps = await state.db.query.app.findMany();
@@ -352,7 +352,7 @@ describe("deployment publication ownership", () => {
       await state.db
         .update(app)
         .set({ currentDeploymentId: state.previous.id });
-      const repeated = await runPromise(state.publish(!rollout));
+      const repeated = await runEffect(state.publish(!rollout));
       expect(repeated).toEqual(published);
       expect(state.head).toHaveBeenCalledTimes(2);
       expect(state.enqueue).toHaveBeenCalledTimes(rollout ? 1 : 0);

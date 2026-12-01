@@ -1,6 +1,6 @@
-/* oxlint-disable max-classes-per-file -- These related Effect service keys share the platform composition root. */
-import { runPromise } from "@orpc/experimental-effect";
-import type { WithEffectContext } from "@orpc/experimental-effect";
+/* oxlint-disable eslint/max-classes-per-file -- These related Effect service keys share the platform composition root. */
+
+import type { WithEffectContext } from "@orpc/effect";
 import type { appAgent } from "@patchsmith/agent-fx/workflows";
 import type {
   AppTokenIdentity,
@@ -19,6 +19,7 @@ import { Context, Effect, Layer } from "effect";
 import { env } from "#env";
 import { platformError } from "#errors";
 import type { PlatformFailure } from "#errors";
+import { runEffect } from "#run-effect";
 
 export { platformError } from "#errors";
 
@@ -268,7 +269,7 @@ export const platformLayer = platformRuntimeLayer.pipe(
 let liveContext: Promise<Context.Context<PlatformServices>> | undefined;
 
 export const buildPlatformContext = async () => {
-  liveContext ??= runPromise(Effect.scoped(Layer.build(platformLayer)));
+  liveContext ??= runEffect(Effect.scoped(Layer.build(platformLayer)));
 
   try {
     return await liveContext;
@@ -286,5 +287,5 @@ export const runPlatform = async <A, E>(
   const services =
     context?.["effect/context"] ?? (await buildPlatformContext());
 
-  return await runPromise(Effect.provide(effect, services), { signal });
+  return await runEffect(Effect.provide(effect, services), { signal });
 };

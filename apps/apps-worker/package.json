@@ -15,14 +15,14 @@
   },
   "dependencies": {
     "@orpc/client": "catalog:",
-    "@orpc/experimental-effect": "2.0.0-beta.40",
-    "@orpc/hibernation": "2.0.0-beta.40",
+    "@orpc/effect": "catalog:",
+    "@orpc/hibernation": "2.0.0-beta.53",
     "@orpc/server": "catalog:",
     "@patchsmith/api-utils": "workspace:*",
     "@patchsmith/app": "workspace:*",
     "@patchsmith/app-db": "workspace:*",
     "@patchsmith/asset-delivery": "workspace:*",
-    "@standard-server/peer": "0.10.3",
+    "@standard-server/peer": "0.16.0",
     "drizzle-orm": "catalog:",
     "effect": "catalog:",
     "valibot": "catalog:",
@@ -34,8 +34,8 @@
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:",
-    "workerd": "1.20261016.1",
-    "wrangler": "4.151.1"
+    "workerd": "1.20261128.1",
+    "wrangler": "4.169.0"
   },
   "engines": {
     "node": ">=24.11"

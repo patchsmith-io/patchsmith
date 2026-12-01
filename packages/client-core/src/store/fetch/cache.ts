@@ -243,14 +243,14 @@ export const createFetchCache = (defaults: FetchCacheOptions = {}) => {
                 );
 
                 const stop = request.listen((result) => {
-                  if (result.state === "loading") {
+                  if (result.status === "loading") {
                     return;
                   }
 
                   stop();
 
                   if (entry.generation === generation) {
-                    if (result.state === "ready") {
+                    if (result.status === "ready") {
                       entry.invalidated = false;
                       entry.state.set({
                         data: result.value,

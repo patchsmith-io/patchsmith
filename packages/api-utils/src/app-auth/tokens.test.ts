@@ -257,12 +257,12 @@ it.each([
   const claims = {
     ...identity,
 
-    [field]: undefined,
-
     exp: now + 120,
 
     iat: now,
   };
+
+  Reflect.deleteProperty(claims, field);
 
   const token = await new SignJWT(claims)
     .setProtectedHeader({ alg: "ES256", kid: "host-key", typ: "JWT" })

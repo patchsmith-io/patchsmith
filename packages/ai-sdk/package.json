@@ -52,13 +52,13 @@
     "lint:fix": "vp lint --fix ."
   },
   "dependencies": {
-    "@modelcontextprotocol/client": "2.3.1",
+    "@modelcontextprotocol/client": "2.4.0",
     "@patchsmith/core": "workspace:*",
     "@valibot/to-json-schema": "^1.8.0",
     "valibot": "catalog:"
   },
   "devDependencies": {
-    "@modelcontextprotocol/server": "2.3.1",
+    "@modelcontextprotocol/server": "2.4.0",
     "@patchsmith/config": "workspace:*",
     "@types/node": "catalog:",
     "ai": "catalog:",
